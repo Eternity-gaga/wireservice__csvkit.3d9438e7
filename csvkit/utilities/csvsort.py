@@ -6,42 +6,45 @@ from csvkit.cli import CSVKitUtility, parse_column_identifiers
 
 
 class CSVSort(CSVKitUtility):
-    description = 'Sort CSV files. Like the Unix "sort" command, but for tabular data.'
+    description = (
+        'Sort CSV files. Like the Unix "sort" command, but for tabular data.')
     buffers_input = True
 
     def add_arguments(self):
-        self.argparser.add_argument('-n', '--names', dest='names_only', action='store_true',
-                                    help='Display column names and indices from the input CSV and exit.')
-        self.argparser.add_argument('-c', '--columns', dest='columns',
-                                    help='A comma separated list of column indices or names to sort by. Defaults to all columns.')
-        self.argparser.add_argument('-r', '--reverse', dest='reverse', action='store_true',
-                                    help='Sort in descending order.')
-        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
-                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
-        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
-                                    help='Disable type inference when parsing the input.')
+        self.argparser.add_argument(
+            '-c', '--columns', dest='columns',
+            help='Columns to sort by. Can be either column names or indices.')
+        self.argparser.add_argument(
+            '-r', '--reverse', dest='reverse',
+            action='store_true',
+            help='Sort in descending order.')
+        self.argparser.add_argument(
+            '--case-sensitive', dest='case_sensitive',
+            action='store_true',
+            help='Sort case-sensitively.')
+        self.argparser.add_argument(
+            '--nulls-first', dest='nulls_first',
+            action='store_true',
+            help='Sort nulls before other values.')
 
     def main(self):
-        if self.args.names_only:
-            self.print_column_names()
-            return
-
-        table = agate.Table.from_csv(
-            self.input_file,
-            skip_lines=self.args.skip_lines,
-            sniff_limit=self.args.sniff_limit,
-            column_types=self.get_column_types(),
-            **self.reader_kwargs
-        )
+        if self.args.columns is None:
+            self.argparser.error('You must specify at least one column to sort by using -c.')
 
         column_ids = parse_column_identifiers(
-            self.args.columns,
-            table.column_names,
-            self.get_column_offset()
-        )
+            self.args.columns, self.input_file.column_names, self.args.zero_based)
 
-        table = table.order_by(column_ids, reverse=self.args.reverse)
-        table.to_csv(self.output_file, **self.writer_kwargs)
+        table = self.input_file
+
+        for column_id in reversed(column_ids):
+            column_name = table.column_names[column_id]
+            table = table.order_by(
+                column_name,
+                reverse=self.args.reverse,
+                case_sensitive=self.args.case_sensitive,
+                nulls_first=self.args.nulls_first)
+
+        table.to_csv(self.output_file)
 
 
 def launch_new_instance():
