@@ -110,16 +110,13 @@ def standardize_patterns(column_names, patterns):
 
 
 def pattern_as_function(obj):
-    # obj is function
-    if hasattr(obj, '__call__'):
+    """Convert a pattern object (string, regex, or callable) into a callable test function"""
+    if callable(obj):
         return obj
-
-    # obj is regex object
-    if hasattr(obj, 'match'):
+    elif hasattr(obj, 'search'):  # Check if it's a regex pattern object
         return regex_callable(obj)
-
-    # obj is string
-    return lambda x: obj in x
+    else:  # Assume it's a string
+        return lambda x: x == obj
 
 
 class regex_callable(object):
