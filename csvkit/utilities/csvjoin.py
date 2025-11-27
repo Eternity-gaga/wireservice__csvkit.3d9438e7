@@ -44,10 +44,10 @@ class CSVJoin(CSVKitUtility):
             if len(join_column_names) != len(self.input_files):
                 self.argparser.error('The number of join column names must match the number of files, or be a single column name that exists in all files.')
 
-        if (self.args.left_join or self.args.right_join or self.args.outer_join) and not self.args.columns:
+        if (self.args.outer_join or self.args.left_join or self.args.right_join) and not self.args.columns:
             self.argparser.error('You must provide join column names when performing an outer join.')
 
-        if self.args.left_join and self.args.right_join:
+        if self.args.right_join and self.args.left_join:
             self.argparser.error('It is not valid to specify both a left and a right join.')
 
         tables = []
@@ -75,7 +75,7 @@ class CSVJoin(CSVKitUtility):
         if self.args.left_join:
             # Left outer join
             for i, table in enumerate(tables[1:]):
-                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1])
+                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[1 + i])
         elif self.args.right_join:
             # Right outer join
             jointab = tables[-1]
