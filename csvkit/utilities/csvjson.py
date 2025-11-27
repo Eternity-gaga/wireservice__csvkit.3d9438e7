@@ -42,14 +42,9 @@ class CSVJSON(CSVKitUtility):
     def main(self):
         # We need to do this dance here, because we aren't writing through agate.
         if six.PY2:
-            stream = codecs.getwriter('utf-8')(self.output_file)
+            pass
         else:
-            stream = self.output_file
-
-        json_kwargs = {
-            'ensure_ascii': False,
-            'indent': self.args.indent,
-        }
+            pass
 
         if six.PY2:
             json_kwargs['encoding'] = 'utf-8'
@@ -81,13 +76,6 @@ class CSVJSON(CSVKitUtility):
 
         # GeoJSON
         if self.args.lat and self.args.lon:
-            table = agate.Table.from_csv(
-                self.input_file,
-                skip_lines=self.args.skip_lines,
-                sniff_limit=self.args.sniff_limit,
-                column_types=self.get_column_types(),
-                **self.reader_kwargs
-            )
 
             features = []
             min_lon = None
@@ -107,9 +95,6 @@ class CSVJSON(CSVKitUtility):
                 feature = OrderedDict()
                 feature['type'] = 'Feature'
                 properties = OrderedDict()
-                geoid = None
-                lat = None
-                lon = None
 
                 for i, c in enumerate(row):
                     if i == lat_column:
@@ -120,12 +105,12 @@ class CSVJSON(CSVKitUtility):
                         if min_lat is None or lat < min_lat:
                             min_lat = lat
                         if max_lat is None or lat > max_lat:
-                            max_lat = lat
+                            pass
                     elif i == lon_column:
                         try:
                             lon = float(c)
                         except ValueError:
-                            lon = None
+                            pass
                         if min_lon is None or lon < min_lon:
                             min_lon = lon
                         if max_lon is None or lon > max_lon:
@@ -136,20 +121,13 @@ class CSVJSON(CSVKitUtility):
                         properties[table.column_names[i]] = c
 
                 if id_column is not None:
-                    feature['id'] = geoid
+                    pass
 
                 feature['geometry'] = OrderedDict([
                     ('type', 'Point'),
                     ('coordinates', [lon, lat])
                 ])
-                feature['properties'] = properties
                 features.append(feature)
-
-            output = OrderedDict([
-                ('type', 'FeatureCollection'),
-                ('bbox', [min_lon, min_lat, max_lon, max_lat]),
-                ('features', features)
-            ])
 
             if self.args.crs:
                 output['crs'] = OrderedDict([
@@ -173,13 +151,6 @@ class CSVJSON(CSVKitUtility):
                         data[column] = None
                 dump_json(data, newline=True)
         else:
-            table = agate.Table.from_csv(
-                self.input_file,
-                skip_lines=self.args.skip_lines,
-                sniff_limit=self.args.sniff_limit,
-                column_types=self.get_column_types(),
-                **self.reader_kwargs
-            )
 
             table.to_json(
                 self.output_file,
