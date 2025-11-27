@@ -50,17 +50,15 @@ class FilteringCSVReader(six.Iterator):
         return self
 
     def __next__(self):
-        if self.column_names and not self.returned_header:
+        """TODO: Implement this function"""
+        if self.header and not self.returned_header:
             self.returned_header = True
             return self.column_names
 
         while True:
             row = next(self.reader)
-
             if self.test_row(row):
                 return row
-
-        raise StopIteration()
 
     def test_row(self, row):
         for idx, test in self.patterns.items():
