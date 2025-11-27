@@ -358,9 +358,6 @@ class CSVKitUtility(object):
         rows = agate.csv.reader(f, **self.reader_kwargs)
         column_names = next(rows)
 
-        for i, c in enumerate(column_names, start):
-            output.write('%3i: %s\n' % (i, c))
-
 
 def make_default_headers(n):
     """
