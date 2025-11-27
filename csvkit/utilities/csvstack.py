@@ -22,64 +22,41 @@ class CSVStack(CSVKitUtility):
                                     help='Use the filename of each input file as its grouping value. When specified, -g will be ignored.')
 
     def main(self):
-        self.input_files = []
+        """TODO: Implement this function"""
+        tables = []
+        grouping_values = []
 
-        for path in self.args.input_paths:
-            self.input_files.append(self._open_input_file(path))
-
-        if not self.input_files:
-            self.argparser.error('You must specify at least one file to stack.')
-
+        # Handle grouping options
         if self.args.group_by_filenames:
-            groups = [os.path.split(f.name)[1] for f in self.input_files]
+            grouping_values = [os.path.basename(p) for p in self.args.input_paths]
         elif self.args.groups:
-            groups = self.args.groups.split(',')
+            grouping_values = self.args.groups.split(',')
 
-            if len(groups) != len(self.input_files):
-                self.argparser.error('The number of grouping values must be equal to the number of CSV files being stacked.')
-        else:
-            groups = None
+        # Read input files
+        for i, path in enumerate(self.args.input_paths):
+            table = agate.Table.from_csv(path, skip_lines=self.args.skip_lines, column_types=self.get_column_types(),
+                                        sniff_limit=self.args.sniff_limit, encoding=self.args.encoding)
 
-        group_name = self.args.group_name if self.args.group_name else 'group'
+            # Add grouping column if specified
+            if grouping_values and i < len(grouping_values):
+                group_value = grouping_values[i]
+                group_name = self.args.group_name or 'group'
+            
+                # Create new column with group value
+                new_column = agate.Column(agate.Text(), lambda r: group_value)
+                table = table.compute([(group_name, new_column)])
+            
+                # Reorder columns to put group column first
+                column_names = [group_name] + [name for name in table.column_names if name != group_name]
+                table = table.select(column_names)
 
-        output = agate.csv.writer(self.output_file, **self.writer_kwargs)
+            tables.append(table)
 
-        for i, f in enumerate(self.input_files):
-            rows = agate.csv.reader(f, **self.reader_kwargs)
+        # Stack all tables
+        stacked = agate.Table.merge(tables)
 
-            # If we have header rows, use them
-            if not self.args.no_header_row:
-                headers = next(rows, [])
-
-                if i == 0:
-                    if groups:
-                        headers.insert(0, group_name)
-
-                    output.writerow(headers)
-            # If we don't generate simple column names based on first row
-            else:
-                row = next(rows, [])
-
-                headers = make_default_headers(len(row))
-
-                if i == 0:
-                    if groups:
-                        headers.insert(0, group_name)
-
-                    output.writerow(headers)
-
-                if groups:
-                    row.insert(0, groups[i])
-
-                output.writerow(row)
-
-            for row in rows:
-                if groups:
-                    row.insert(0, groups[i])
-
-                output.writerow(row)
-
-            f.close()
+        # Output the result
+        stacked.to_csv(self.output_file, **self.writer_kwargs)
 
 
 def launch_new_instance():
