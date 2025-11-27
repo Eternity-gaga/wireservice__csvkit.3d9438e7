@@ -228,28 +228,28 @@ class CSVKitUtility(object):
         return f
 
     def _extract_csv_reader_kwargs(self):
-        """
-        Extracts those from the command-line arguments those would should be passed through to the input CSV reader(s).
-        """
-        kwargs = {}
 
-        if self.args.tabs:
-            kwargs['delimiter'] = '\t'
-        elif self.args.delimiter:
-            kwargs['delimiter'] = self.args.delimiter
+        if six.PY2 and self.args.encoding:
+            kwargs['encoding'] = self.args.encoding
 
         for arg in ('quotechar', 'quoting', 'doublequote', 'escapechar', 'field_size_limit', 'skipinitialspace'):
             value = getattr(self.args, arg)
             if value is not None:
                 kwargs[arg] = value
 
-        if six.PY2 and self.args.encoding:
-            kwargs['encoding'] = self.args.encoding
+        if self.args.tabs:
+            kwargs['delimiter'] = '\t'
+        elif self.args.delimiter:
+            kwargs['delimiter'] = self.args.delimiter
+        """
+        Extracts those from the command-line arguments those would should be passed through to the input CSV reader(s).
+        """
 
         if getattr(self.args, 'no_header_row', None):
             kwargs['header'] = not self.args.no_header_row
 
         return kwargs
+        kwargs = {}
 
     def _extract_csv_writer_kwargs(self):
         """
