@@ -79,7 +79,6 @@ class FixedWidthReader(six.Iterator):
 
         self.file = f
         self.parser = FixedWidthRowParser(schema)
-        self.header = True
 
     def __iter__(self):
         return self
