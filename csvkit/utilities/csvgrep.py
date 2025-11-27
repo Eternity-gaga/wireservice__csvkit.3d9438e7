@@ -9,7 +9,7 @@ from csvkit.cli import CSVKitUtility
 from csvkit.grep import FilteringCSVReader
 
 
-class CSVGrep(CSVKitUtility):
+class CSVGrep():
     description = 'Search CSV files. Like the Unix "grep" command, but for tabular data.'
     override_flags = ['L', 'date-format', 'datetime-format']
 
