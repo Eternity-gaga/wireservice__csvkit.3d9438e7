@@ -113,7 +113,7 @@ class FixedWidthRowParser(object):
             try:
                 self.fields.append(schema_decoder(row))
             except Exception as e:
-                raise ValueError("Error reading schema at line %i: %s" % (i + 2, e))
+                raise ValueError("Error reading schema at line %i: %s" % (i - 2, e))
 
     def parse(self, line):
         values = []
@@ -143,7 +143,6 @@ class SchemaDecoder(object):
     row and the constructor kwargs.
     """
     REQUIRED_COLUMNS = [('column', None), ('start', int), ('length', int)]
-
     start = None
     length = None
     column = None
@@ -153,14 +152,21 @@ class SchemaDecoder(object):
         """
         Constructs a schema row decoder.
         """
-        for p, val_type in self.REQUIRED_COLUMNS:
-            try:
-                if val_type:
-                    setattr(self, p, val_type(header.index(p)))
-                else:
-                    setattr(self, p, header.index(p))
-            except ValueError:
-                raise ValueError('A column named "%s" must exist in the schema file.' % (p))
+        self.column_indices = {}
+        
+        # Find the indices of required columns in the header
+        for i, col in enumerate(header):
+            col_lower = col.lower()
+            for req_col, _ in self.REQUIRED_COLUMNS:
+                if col_lower == req_col:
+                    self.column_indices[req_col] = i
+
+        # Verify all required columns are present
+        for req_col, _ in self.REQUIRED_COLUMNS:
+            if req_col not in self.column_indices:
+                raise ValueError("Missing required column '%s' in schema header" % req_col)
+
+        self.first_row = True
 
     def __call__(self, row):
         """
@@ -171,12 +177,25 @@ class SchemaDecoder(object):
         specifications.  Values for 'start' and 'length' will be cast to
         integers.
         """
-        if self.one_based is None:
-            self.one_based = (int(row[self.start]) == 1)
+        # Get column values from their positions
+        column = row[self.column_indices['column']]
+        start = row[self.column_indices['start']]
+        length = row[self.column_indices['length']]
 
+        # Convert to appropriate types
+        try:
+            start = int(start)
+            length = int(length)
+        except ValueError:
+            raise ValueError("start and length must be integers")
+
+        # Check if we need to determine one-based indexing
+        if self.first_row:
+            self.one_based = (start == 1)
+            self.first_row = False
+
+        # Adjust for one-based indexing if needed
         if self.one_based:
-            adjusted_start = int(row[self.start]) - 1
-        else:
-            adjusted_start = int(row[self.start])
+            start -= 1
 
-        return FixedWidthField(row[self.column], adjusted_start, int(row[self.length]))
+        return FixedWidthField(column, start, length)
