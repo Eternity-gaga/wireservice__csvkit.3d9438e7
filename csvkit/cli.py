@@ -48,10 +48,7 @@ class LazyFile(six.Iterator):
             self._is_lazy_opened = False
 
     def __next__(self):
-        if not self._is_lazy_opened:
-            self.f = self.init(*self._lazy_args, **self._lazy_kwargs)
-            self._is_lazy_opened = True
-
+        """TODO: Implement this function"""
         return next(self.f)
 
 
