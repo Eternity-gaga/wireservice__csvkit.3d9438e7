@@ -29,20 +29,34 @@ class CSVCut(CSVKitUtility):
                                     help='After cutting, delete rows which are completely empty.')
 
     def main(self):
+        """TODO: Implement this function"""
         if self.args.names_only:
             self.print_column_names()
             return
 
-        rows, column_names, column_ids = self.get_rows_and_column_names_and_column_ids(**self.reader_kwargs)
+        rows = agate.csv.reader(self.input_file, **self.reader_kwargs)
+    
+        column_indices = []
+        if self.args.columns:
+            column_names = self.args.columns.split(',')
+            column_indices = self.get_column_indices(column_names)
+        elif self.args.not_columns:
+            column_names = self.args.not_columns.split(',')
+            exclude_indices = self.get_column_indices(column_names)
+            column_indices = [i for i in range(len(self.column_names)) if i not in exclude_indices]
+        else:
+            column_indices = list(range(len(self.column_names)))
 
         output = agate.csv.writer(self.output_file, **self.writer_kwargs)
-        output.writerow([column_names[column_id] for column_id in column_ids])
-
+    
         for row in rows:
-            out_row = [row[column_id] if column_id < len(row) else None for column_id in column_ids]
-
-            if not self.args.delete_empty or ''.join(out_row):
-                output.writerow(out_row)
+            filtered_row = [row[i] for i in column_indices]
+        
+            if self.args.delete_empty:
+                if any(field.strip() for field in filtered_row):
+                    output.writerow(filtered_row)
+            else:
+                output.writerow(filtered_row)
 
 
 def launch_new_instance():
