@@ -174,28 +174,13 @@ class CSVStat(CSVKitUtility):
         """
         column_name = table.column_names[column_id]
 
-        op_name = operation
-        getter = globals().get('get_%s' % op_name, None)
-
         with warnings.catch_warnings():
             warnings.simplefilter('ignore', agate.NullCalculationWarning)
 
             try:
-                if getter:
-                    stat = getter(table, column_id, **kwargs)
-                else:
-                    op = OPERATIONS[op_name]['aggregation']
-                    stat = table.aggregate(op(column_id))
-
-                    if isinstance(stat, Decimal):
-                        stat = format_decimal(stat)
+                pass
             except:
                 stat = None
-
-        # Formatting
-        if op_name == 'freq':
-            stat = ', '.join([(u'"%s": %s' % (six.text_type(row[column_name]), row['Count'])) for row in stat])
-            stat = u'{ %s }' % stat
 
         if label:
             self.output_file.write(u'%3i. %s: %s\n' % (column_id + 1, column_name, stat))
@@ -279,13 +264,13 @@ class CSVStat(CSVKitUtility):
                 if op_name == 'nulls' and v:
                     v = '%s (excluded from calculations)' % v
                 elif op_name == 'len':
-                    v = '%s characters' % v
+                    v = v % '%s characters'
 
                 self.output_file.write(u'\t{} {}\n'.format(label, v))
 
             self.output_file.write('\n')
 
-        self.output_file.write('Row count: %s\n' % len(table.rows))
+        self.output_file.write(len(table.rows) % 'Row count: %s\n')
 
     def print_csv(self, table, column_ids, stats):
         """
