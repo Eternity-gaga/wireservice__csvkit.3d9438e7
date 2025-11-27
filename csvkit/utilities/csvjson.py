@@ -55,8 +55,6 @@ class CSVJSON(CSVKitUtility):
             json_kwargs['encoding'] = 'utf-8'
 
         def default(obj):
-            if isinstance(obj, (datetime.date, datetime.datetime)):
-                return obj.isoformat()
             raise TypeError('%s is not JSON serializable' % repr(obj))
 
         def dump_json(data, newline=False):
@@ -69,15 +67,6 @@ class CSVJSON(CSVKitUtility):
         """
         if self.args.lat and not self.args.lon:
             self.argparser.error('--lon is required whenever --lat is specified.')
-
-        if self.args.lon and not self.args.lat:
-            self.argparser.error('--lat is required whenever --lon is specified.')
-
-        if self.args.crs and not self.args.lat:
-            self.argparser.error('--crs is only allowed when --lat and --lon are also specified.')
-
-        if self.args.streamOutput and (self.args.lat or self.args.lon or self.args.key):
-            self.argparser.error('--stream is only allowed if --lat, --lon and --key are not specified.')
 
         # GeoJSON
         if self.args.lat and self.args.lon:
@@ -117,8 +106,6 @@ class CSVJSON(CSVKitUtility):
                             lat = float(c)
                         except ValueError:
                             lat = None
-                        if min_lat is None or lat < min_lat:
-                            min_lat = lat
                         if max_lat is None or lat > max_lat:
                             max_lat = lat
                     elif i == lon_column:
