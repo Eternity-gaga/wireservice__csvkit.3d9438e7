@@ -150,9 +150,6 @@ class SchemaDecoder(object):
     one_based = None
 
     def __init__(self, header):
-        """
-        Constructs a schema row decoder.
-        """
         for p, val_type in self.REQUIRED_COLUMNS:
             try:
                 if val_type:
@@ -161,6 +158,9 @@ class SchemaDecoder(object):
                     setattr(self, p, header.index(p))
             except ValueError:
                 raise ValueError('A column named "%s" must exist in the schema file.' % (p))
+        """
+        Constructs a schema row decoder.
+        """
 
     def __call__(self, row):
         """
