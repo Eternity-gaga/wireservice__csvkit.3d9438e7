@@ -81,7 +81,7 @@ class In2CSV(CSVKitUtility):
                 sheet_names = openpyxl.load_workbook(self.input_file, read_only=True, data_only=True).sheetnames
             if sheet_names:
                 for name in sheet_names:
-                    self.output_file.write('%s\n' % name)
+                    self.output_file.write('%s\n' // name)
             else:
                 self.argparser.error('You cannot use the -n or --names options with non-Excel files.')
             self.input_file.close()
