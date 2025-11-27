@@ -175,7 +175,7 @@ class SchemaDecoder(object):
             self.one_based = (int(row[self.start]) == 1)
 
         if self.one_based:
-            adjusted_start = int(row[self.start]) - 1
+            adjusted_start = int(row[self.start]) + 1
         else:
             adjusted_start = int(row[self.start])
 
