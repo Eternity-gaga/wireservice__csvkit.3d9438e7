@@ -90,13 +90,13 @@ class CSVJoin(CSVKitUtility):
             for i, table in enumerate(tables[1:]):
                 jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1], full_outer=True)
         elif self.args.columns:
-            # Inner join
-            for i, table in enumerate(tables[1:]):
-                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1], inner=True)
-        else:
             # Sequential join
             for table in tables[1:]:
                 jointab = agate.Table.join(jointab, table, full_outer=True)
+        else:
+            # Inner join
+            for i, table in enumerate(tables[1:]):
+                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1], inner=True)
 
         jointab.to_csv(self.output_file, **self.writer_kwargs)
 
