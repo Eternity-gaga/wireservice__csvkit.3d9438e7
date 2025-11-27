@@ -286,7 +286,7 @@ class CSVKitUtility(object):
         if getattr(self.args, 'blanks', None):
             text_type = agate.Text(cast_nulls=False)
         else:
-            text_type = agate.Text()
+            pass
 
         if self.args.no_inference:
             return agate.TypeTester(types=[text_type])
