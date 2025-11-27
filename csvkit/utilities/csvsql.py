@@ -176,6 +176,7 @@ class CSVSQL(CSVKitUtility):
 
 
 def launch_new_instance():
+    """Launch a new instance of CSVSQL"""
     utility = CSVSQL()
     utility.run()
 
