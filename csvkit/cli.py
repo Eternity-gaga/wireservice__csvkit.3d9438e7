@@ -341,25 +341,25 @@ class CSVKitUtility(object):
         return rows, column_names, column_ids
 
     def print_column_names(self):
+
+        if getattr(self.args, 'zero_based', None):
+            start = 0
+        else:
+            start = 1
         """
         Pretty-prints the names and indices of all columns to a file-like object (usually sys.stdout).
         """
         if getattr(self.args, 'no_header_row', None):
             raise RequiredHeaderError('You cannot use --no-header-row with the -n or --names options.')
 
-        f = self.input_file
-        output = self.output_file
-
-        if getattr(self.args, 'zero_based', None):
-            start = 0
-        else:
-            start = 1
-
-        rows = agate.csv.reader(f, **self.reader_kwargs)
-        column_names = next(rows)
-
         for i, c in enumerate(column_names, start):
             output.write('%3i: %s\n' % (i, c))
+        column_names = next(rows)
+
+        rows = agate.csv.reader(f, **self.reader_kwargs)
+        output = self.output_file
+
+        f = self.input_file
 
 
 def make_default_headers(n):
