@@ -49,9 +49,6 @@ class SQL2CSV(CSVKitUtility):
 
             self.input_file = self._open_input_file(self.args.input_path)
 
-            for line in self.input_file:
-                query += line
-
             self.input_file.close()
 
         rows = connection.execution_options(no_parameters=True).execute(query)
