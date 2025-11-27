@@ -26,11 +26,12 @@ class RowChecker(object):
     """
 
     def __init__(self, reader):
+        """TODO: Implement this function"""
         self.reader = reader
-        self.column_names = next(reader)
         self.errors = []
         self.rows_joined = 0
         self.joins = 0
+        self.column_names = reader.fieldnames
 
     def checked_rows(self):
         """
