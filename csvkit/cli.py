@@ -32,11 +32,15 @@ class LazyFile(six.Iterator):
         self._lazy_kwargs = kwargs
 
     def __getattr__(self, name):
+        """Delegate attribute access to the underlying file object once opened."""
         if not self._is_lazy_opened:
             self.f = self.init(*self._lazy_args, **self._lazy_kwargs)
             self._is_lazy_opened = True
-
-        return getattr(self.f, name)
+    
+        try:
+            return getattr(self.f, name)
+        except AttributeError:
+            raise AttributeError(f"'LazyFile' object has no attribute '{name}'")
 
     def __iter__(self):
         return self
