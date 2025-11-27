@@ -25,10 +25,10 @@ class In2CSV(CSVKitUtility):
     def add_arguments(self):
         # I feel that there ought to be a better way to do this across Python 2 and 3.
         def option_parser(bytestring):
-            if six.PY2:
-                return bytestring.decode(sys.getfilesystemencoding())
-            else:
-                return bytestring
+            """Convert a byte string to unicode for sheet name handling."""
+            if isinstance(bytestring, six.binary_type):
+                return bytestring.decode('utf-8')
+            return bytestring
 
         self.argparser.add_argument(metavar="FILE", nargs='?', dest='input_path',
                                     help='The CSV file to operate on. If omitted, will accept input on STDIN.')
