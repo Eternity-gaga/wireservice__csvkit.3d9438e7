@@ -24,35 +24,35 @@ class LazyFile(six.Iterator):
     """
 
     def __init__(self, init, *args, **kwargs):
-        self.init = init
-        self.f = None
-        self._is_lazy_opened = False
+        self._init = init
+        self._args = args
+        self._kwargs = kwargs
+        self._file = None
 
-        self._lazy_args = args
-        self._lazy_kwargs = kwargs
+    def _open(self):
+        if self._file is None:
+            self._file = self._init(*self._args, **self._kwargs)
+        return self._file
 
     def __getattr__(self, name):
-        if not self._is_lazy_opened:
-            self.f = self.init(*self._lazy_args, **self._lazy_kwargs)
-            self._is_lazy_opened = True
-
-        return getattr(self.f, name)
+        if self._file is None:
+            self._open()
+        return getattr(self._file, name)
 
     def __iter__(self):
-        return self
+        if self._file is None:
+            self._open()
+        return self._file.__iter__()
 
     def close(self):
-        if self._is_lazy_opened:
-            self.f.close()
-            self.f = None
-            self._is_lazy_opened = False
+        if self._file is not None:
+            self._file.close()
+            self._file = None
 
     def __next__(self):
-        if not self._is_lazy_opened:
-            self.f = self.init(*self._lazy_args, **self._lazy_kwargs)
-            self._is_lazy_opened = True
-
-        return next(self.f)
+        if self._file is None:
+            self._open()
+        return next(self._file)
 
 
 class CSVKitUtility(object):
