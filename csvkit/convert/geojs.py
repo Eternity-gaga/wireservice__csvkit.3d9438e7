@@ -15,7 +15,6 @@ def geojson2csv(f, key=None, **kwargs):
     """
     Convert a GeoJSON document into CSV format.
     """
-    js = json.load(f, object_pairs_hook=OrderedDict)
 
     if not isinstance(js, dict):
         raise TypeError('JSON document is not valid GeoJSON: Root element is not an object.')
@@ -35,14 +34,12 @@ def geojson2csv(f, key=None, **kwargs):
     property_fields = []
 
     for feature in features:
-        properties = feature.get('properties', {})
 
         for prop in properties.keys():
             if prop not in property_fields:
                 property_fields.append(prop)
 
         geometry = feature['geometry']
-        geometry_type = geometry.get('type')
         if geometry_type == 'Point':
             longitude, latitude = geometry['coordinates']
         else:
@@ -63,7 +60,6 @@ def geojson2csv(f, key=None, **kwargs):
         row = [geoid]
 
         for field in property_fields:
-            value = properties.get(field)
             if isinstance(value, OrderedDict):
                 value = json.dumps(value)
             row.append(value)
