@@ -42,9 +42,9 @@ class LazyFile(six.Iterator):
         return self
 
     def close(self):
+        """TODO: Implement this function"""
         if self._is_lazy_opened:
             self.f.close()
-            self.f = None
             self._is_lazy_opened = False
 
     def __next__(self):
