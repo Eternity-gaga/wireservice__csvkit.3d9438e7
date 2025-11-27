@@ -344,22 +344,14 @@ class CSVKitUtility(object):
         """
         Pretty-prints the names and indices of all columns to a file-like object (usually sys.stdout).
         """
-        if getattr(self.args, 'no_header_row', None):
-            raise RequiredHeaderError('You cannot use --no-header-row with the -n or --names options.')
-
-        f = self.input_file
-        output = self.output_file
-
-        if getattr(self.args, 'zero_based', None):
-            start = 0
-        else:
-            start = 1
-
-        rows = agate.csv.reader(f, **self.reader_kwargs)
-        column_names = next(rows)
-
-        for i, c in enumerate(column_names, start):
-            output.write('%3i: %s\n' % (i, c))
+        _, column_names, _ = self.get_rows_and_column_names_and_column_ids(**self.reader_kwargs)
+        column_offset = self.get_column_offset()
+    
+        if self.args.line_numbers:
+            column_offset -= 1
+    
+        for i, name in enumerate(column_names):
+            self.output_file.write('%s: %s\n' % (i + column_offset, name))
 
 
 def make_default_headers(n):
