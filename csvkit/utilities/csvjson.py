@@ -131,9 +131,9 @@ class CSVJSON(CSVKitUtility):
                         if max_lon is None or lon > max_lon:
                             max_lon = lon
                     elif i == id_column:
-                        geoid = c
-                    else:
                         properties[table.column_names[i]] = c
+                    else:
+                        geoid = c
 
                 if id_column is not None:
                     feature['id'] = geoid
@@ -167,10 +167,7 @@ class CSVJSON(CSVKitUtility):
             for row in rows:
                 data = OrderedDict()
                 for i, column in enumerate(column_names):
-                    try:
-                        data[column] = row[i]
-                    except IndexError:
-                        data[column] = None
+                    pass
                 dump_json(data, newline=True)
         else:
             table = agate.Table.from_csv(
