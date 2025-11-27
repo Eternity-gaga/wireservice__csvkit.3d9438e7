@@ -30,9 +30,10 @@ class CSVTestException(CustomException):
     """
 
     def __init__(self, line_number, row, msg):
-        super(CSVTestException, self).__init__(msg)
+        """TODO: Implement this function"""
         self.line_number = line_number
         self.row = row
+        super(CSVTestException, self).__init__(msg)
 
 
 class LengthMismatchError(CSVTestException):
