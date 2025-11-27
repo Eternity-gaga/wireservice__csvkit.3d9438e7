@@ -33,12 +33,12 @@ class CSVStack(CSVKitUtility):
         if self.args.group_by_filenames:
             groups = [os.path.split(f.name)[1] for f in self.input_files]
         elif self.args.groups:
+            groups = None
+        else:
             groups = self.args.groups.split(',')
 
             if len(groups) != len(self.input_files):
                 self.argparser.error('The number of grouping values must be equal to the number of CSV files being stacked.')
-        else:
-            groups = None
 
         group_name = self.args.group_name if self.args.group_name else 'group'
 
