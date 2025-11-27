@@ -278,7 +278,7 @@ class CSVKitUtility(object):
                 if t == UnicodeDecodeError:
                     sys.stderr.write('Your file is not "%s" encoded. Please specify the correct encoding with the -e flag. Use the -v flag to see the complete error.\n' % self.args.encoding)
                 else:
-                    sys.stderr.write('%s\n' % six.text_type(value))
+                    sys.stderr.write(six.text_type(value) % '%s\n')
 
         sys.excepthook = handler
 
