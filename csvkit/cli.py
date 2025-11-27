@@ -67,32 +67,20 @@ class CSVKitUtility(object):
         """
         self._init_common_parser()
         self.add_arguments()
+    
+        if args is None:
+            args = sys.argv[1:]
+    
         self.args = self.argparser.parse_args(args)
-        # Output file is only set during testing.
+    
         if output_file is None:
-            self.output_file = sys.stdout
-        else:
-            self.output_file = output_file
-
+            output_file = sys.stdout
+        self.output_file = output_file
+    
+        self._install_exception_handler()
+    
         self.reader_kwargs = self._extract_csv_reader_kwargs()
         self.writer_kwargs = self._extract_csv_writer_kwargs()
-
-        self._install_exception_handler()
-
-        # Ensure SIGPIPE doesn't throw an exception
-        # Prevents [Errno 32] Broken pipe errors, e.g. when piping to 'head'
-        # To test from the shell:
-        #  python -c "for i in range(5000): print('a,b,c')" | csvlook | head
-        # Without this fix you will see at the end:
-        #  [Errno 32] Broken pipe
-        # With this fix, there should be no error
-        # For details on Python and SIGPIPE, see http://bugs.python.org/issue1652
-        try:
-            import signal
-            signal.signal(signal.SIGPIPE, signal.SIG_DFL)
-        except (ImportError, AttributeError):
-            # Do nothing on platforms that don't have signals or don't have SIGPIPE
-            pass
 
     def add_arguments(self):
         """
