@@ -233,21 +233,28 @@ class CSVKitUtility(object):
         """
         kwargs = {}
 
-        if self.args.tabs:
+        if getattr(self.args, 'tabs', None):
             kwargs['delimiter'] = '\t'
-        elif self.args.delimiter:
+        elif getattr(self.args, 'delimiter', None):
             kwargs['delimiter'] = self.args.delimiter
 
-        for arg in ('quotechar', 'quoting', 'doublequote', 'escapechar', 'field_size_limit', 'skipinitialspace'):
-            value = getattr(self.args, arg)
-            if value is not None:
-                kwargs[arg] = value
+        if getattr(self.args, 'quotechar', None):
+            kwargs['quotechar'] = self.args.quotechar
 
-        if six.PY2 and self.args.encoding:
-            kwargs['encoding'] = self.args.encoding
+        if getattr(self.args, 'quoting', None) is not None:
+            kwargs['quoting'] = self.args.quoting
 
-        if getattr(self.args, 'no_header_row', None):
-            kwargs['header'] = not self.args.no_header_row
+        if getattr(self.args, 'doublequote', None) is not None:
+            kwargs['doublequote'] = self.args.doublequote
+
+        if getattr(self.args, 'escapechar', None):
+            kwargs['escapechar'] = self.args.escapechar
+
+        if getattr(self.args, 'skipinitialspace', None):
+            kwargs['skipinitialspace'] = self.args.skipinitialspace
+
+        if getattr(self.args, 'field_size_limit', None):
+            kwargs['field_size_limit'] = self.args.field_size_limit
 
         return kwargs
 
