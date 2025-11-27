@@ -55,7 +55,7 @@ class LazyFile(six.Iterator):
         return next(self.f)
 
 
-class CSVKitUtility(object):
+class CSVKitUtility():
     description = ''
     epilog = ''
     override_flags = ''
