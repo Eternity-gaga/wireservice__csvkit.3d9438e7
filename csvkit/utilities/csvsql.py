@@ -49,48 +49,37 @@ class CSVSQL(CSVKitUtility):
                                     help='Disable type inference when parsing the input.')
 
     def main(self):
-        self.input_files = []
+        """TODO: Implement this function"""
         self.connection = None
+        self.input_files = []
         self.table_names = []
 
+        # Set up database connection if specified
+        if self.args.connection_string:
+            engine = create_engine(self.args.connection_string)
+            self.connection = engine.connect()
+
+        # Set up input files
+        for path in self.args.input_paths:
+            if path == '-':
+                self.input_files.append(sys.stdin)
+            else:
+                self.input_files.append(open(path, 'r'))
+
+        # Set up table names if specified
         if self.args.table_names:
             self.table_names = self.args.table_names.split(',')
-
-        # Create an SQLite database in memory if no connection string is specified
-        if self.args.query and not self.args.connection_string:
-            self.args.connection_string = "sqlite:///:memory:"
-            self.args.insert = True
-
-        if self.args.dialect and self.args.connection_string:
-            self.argparser.error('The --dialect option is only valid when neither --db nor --query are specified.')
-
-        if self.args.insert and not self.args.connection_string:
-            self.argparser.error('The --insert option is only valid when either --db or --query is specified.')
-
-        if self.args.no_create and not self.args.insert:
-            self.argparser.error('The --no-create option is only valid --insert is also specified.')
-
-        # Lazy open files
-        for path in self.args.input_paths:
-            self.input_files.append(self._open_input_file(path))
-
-        # Establish database validity before reading CSV files
-        if self.args.connection_string:
-            try:
-                engine = create_engine(self.args.connection_string)
-            except ImportError:
-                raise ImportError('You don\'t appear to have the necessary database backend installed for connection string you\'re trying to use. Available backends include:\n\nPostgresql:\tpip install psycopg2\nMySQL:\t\tpip install MySQL-python\n\nFor details on connection strings and other backends, please see the SQLAlchemy documentation on dialects at: \n\nhttp://www.sqlalchemy.org/docs/dialects/\n\n')
-
-            self.connection = engine.connect()
 
         try:
             self._failsafe_main()
         finally:
-            for f in self.input_files:
-                f.close()
-
+            # Clean up
             if self.connection:
                 self.connection.close()
+
+            for f in self.input_files:
+                if f != sys.stdin:
+                    f.close()
 
     def _failsafe_main(self):
         """
