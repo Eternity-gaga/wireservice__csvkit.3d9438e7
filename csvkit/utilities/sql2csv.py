@@ -68,6 +68,7 @@ class SQL2CSV(CSVKitUtility):
 
 
 def launch_new_instance():
+    """TODO: Implement this function"""
     utility = SQL2CSV()
     utility.run()
 
