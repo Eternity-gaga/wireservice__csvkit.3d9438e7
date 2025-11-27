@@ -10,20 +10,21 @@ class CSVFormat(CSVKitUtility):
     override_flags = ['l', 'zero', 'H', 'L', 'date-format', 'datetime-format']
 
     def add_arguments(self):
-        self.argparser.add_argument('-D', '--out-delimiter', dest='out_delimiter',
-                                    help='Delimiting character of the output CSV file.')
-        self.argparser.add_argument('-T', '--out-tabs', dest='out_tabs', action='store_true',
-                                    help='Specify that the output CSV file is delimited with tabs. Overrides "-D".')
-        self.argparser.add_argument('-Q', '--out-quotechar', dest='out_quotechar',
-                                    help='Character used to quote strings in the output CSV file.')
-        self.argparser.add_argument('-U', '--out-quoting', dest='out_quoting', type=int, choices=[0, 1, 2, 3],
-                                    help='Quoting style used in the output CSV file. 0 = Quote Minimal, 1 = Quote All, 2 = Quote Non-numeric, 3 = Quote None.')
-        self.argparser.add_argument('-B', '--out-no-doublequote', dest='out_doublequote', action='store_false',
-                                    help='Whether or not double quotes are doubled in the output CSV file.')
-        self.argparser.add_argument('-P', '--out-escapechar', dest='out_escapechar',
-                                    help='Character used to escape the delimiter in the output CSV file if --quoting 3 ("Quote None") is specified and to escape the QUOTECHAR if --no-doublequote is specified.')
-        self.argparser.add_argument('-M', '--out-lineterminator', dest='out_lineterminator',
-                                    help='Character used to terminate lines in the output CSV file.')
+        """TODO: Implement this function"""
+        self.argparser.add_argument('--out-tabs', dest='out_tabs', action='store_true',
+                                  help='Use tabs as the delimiter for the output file.')
+        self.argparser.add_argument('--out-delimiter', dest='out_delimiter', type=str,
+                                  help='The delimiter for the output file.')
+        self.argparser.add_argument('--out-quotechar', dest='out_quotechar', type=str,
+                                  help='The quote character for the output file.')
+        self.argparser.add_argument('--out-quoting', dest='out_quoting', type=int, choices=[0, 1, 2, 3],
+                                  help='The quoting style for the output file. 0 = minimal, 1 = all, 2 = non-numeric, 3 = none.')
+        self.argparser.add_argument('--out-doublequote', dest='out_doublequote', action='store_true',
+                                  help='Whether or not double quotes are doubled in the output file.')
+        self.argparser.add_argument('--out-escapechar', dest='out_escapechar', type=str,
+                                  help='The escape character for the output file.')
+        self.argparser.add_argument('--out-lineterminator', dest='out_lineterminator', type=str,
+                                  help='The line terminator for the output file.')
 
     def _extract_csv_writer_kwargs(self):
         kwargs = {}
