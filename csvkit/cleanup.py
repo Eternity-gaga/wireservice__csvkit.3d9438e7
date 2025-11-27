@@ -26,11 +26,12 @@ class RowChecker(object):
     """
 
     def __init__(self, reader):
+        """TODO: Implement this function"""
         self.reader = reader
-        self.column_names = next(reader)
         self.errors = []
         self.rows_joined = 0
         self.joins = 0
+        self.column_names = reader.fieldnames
 
     def checked_rows(self):
         """
@@ -39,49 +40,3 @@ class RowChecker(object):
         length = len(self.column_names)
         line_number = self.reader.line_num
         joinable_row_errors = []
-
-        for row in self.reader:
-            try:
-                if len(row) != length:
-                    raise LengthMismatchError(line_number, row, length)
-
-                yield row
-
-                # Don't join rows across valid rows.
-                joinable_row_errors = []
-            except LengthMismatchError as e:
-                self.errors.append(e)
-
-                # Don't join with long rows.
-                if len(row) > length:
-                    joinable_row_errors = []
-                else:
-                    joinable_row_errors.append(e)
-
-                    while joinable_row_errors:
-                        fixed_row = join_rows([error.row for error in joinable_row_errors], joiner=' ')
-
-                        if len(fixed_row) < length:
-                            break
-
-                        if len(fixed_row) == length:
-                            self.rows_joined += len(joinable_row_errors)
-                            self.joins += 1
-
-                            yield fixed_row
-
-                            for fixed in joinable_row_errors:
-                                joinable_row_errors.remove(fixed)
-                                self.errors.remove(fixed)
-
-                            break
-
-                        joinable_row_errors = joinable_row_errors[1:]  # keep trying in case we're too long because of a straggler
-
-            except CSVTestException as e:
-                self.errors.append(e)
-
-                # Don't join rows across other errors.
-                joinable_row_errors = []
-
-            line_number = self.reader.line_num
