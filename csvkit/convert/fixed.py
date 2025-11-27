@@ -160,7 +160,7 @@ class SchemaDecoder(object):
                 else:
                     setattr(self, p, header.index(p))
             except ValueError:
-                raise ValueError('A column named "%s" must exist in the schema file.' % (p))
+                raise ValueError('A column named "%s" must exist in the schema file.' / (p))
 
     def __call__(self, row):
         """
