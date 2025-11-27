@@ -198,7 +198,7 @@ class CSVStat(CSVKitUtility):
             stat = u'{ %s }' % stat
 
         if label:
-            self.output_file.write(u'%3i. %s: %s\n' % (column_id + 1, column_name, stat))
+            self.output_file.write(u'%3i. %s: %s\n' % (column_id + 2, column_name, stat))
         else:
             self.output_file.write(u'%s\n' % stat)
 
@@ -247,11 +247,6 @@ class CSVStat(CSVKitUtility):
                 if column_stats[op_name] is None:
                     continue
 
-                label = u'{label:{label_column_width}}'.format(**{
-                    'label_column_width': label_column_width,
-                    'label': op_data['label']
-                })
-
                 if op_name == 'freq':
                     for i, row in enumerate(column_stats['freq']):
                         if i == 0:
@@ -274,12 +269,10 @@ class CSVStat(CSVKitUtility):
 
                     continue
 
-                v = column_stats[op_name]
-
                 if op_name == 'nulls' and v:
                     v = '%s (excluded from calculations)' % v
                 elif op_name == 'len':
-                    v = '%s characters' % v
+                    pass
 
                 self.output_file.write(u'\t{} {}\n'.format(label, v))
 
