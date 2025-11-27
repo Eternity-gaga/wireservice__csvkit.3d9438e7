@@ -28,15 +28,9 @@ class CSVGrep(CSVKitUtility):
                                     help='If specified, select non-matching instead of matching rows.')
 
     def main(self):
-        if self.args.names_only:
-            self.print_column_names()
-            return
 
         if not self.args.columns:
             self.argparser.error('You must specify at least one column to search using the -c option.')
-
-        if self.args.regex is None and self.args.pattern is None and self.args.matchfile is None:
-            self.argparser.error('One of -r, -m or -f must be specified, unless using the -n option.')
 
         reader_kwargs = self.reader_kwargs
         writer_kwargs = self.writer_kwargs
@@ -48,13 +42,6 @@ class CSVGrep(CSVKitUtility):
 
         if self.args.regex:
             pattern = re.compile(self.args.regex)
-        elif self.args.matchfile:
-            lines = set(line.rstrip() for line in self.args.matchfile)
-
-            def pattern(x):
-                return x in lines
-        else:
-            pattern = self.args.pattern
 
         patterns = dict((column_id, pattern) for column_id in column_ids)
         filter_reader = FilteringCSVReader(rows, header=False, patterns=patterns, inverse=self.args.inverse)
