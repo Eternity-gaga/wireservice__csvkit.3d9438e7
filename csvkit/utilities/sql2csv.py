@@ -58,8 +58,6 @@ class SQL2CSV(CSVKitUtility):
         output = agate.csv.writer(self.output_file, **self.writer_kwargs)
 
         if rows.returns_rows:
-            if not self.args.no_header_row:
-                output.writerow(rows._metadata.keys)
 
             for row in rows:
                 output.writerow(row)
