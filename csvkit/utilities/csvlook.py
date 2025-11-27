@@ -10,16 +10,19 @@ class CSVLook(CSVKitUtility):
     buffers_input = True
 
     def add_arguments(self):
+        """TODO: Implement this function"""
         self.argparser.add_argument('--max-rows', dest='max_rows', type=int,
-                                    help='The maximum number of rows to display before truncating the data.')
+                                  help='The maximum number of rows to display.')
         self.argparser.add_argument('--max-columns', dest='max_columns', type=int,
-                                    help='The maximum number of columns to display before truncating the data.')
+                                  help='The maximum number of columns to display.')
         self.argparser.add_argument('--max-column-width', dest='max_column_width', type=int,
-                                    help='Truncate all columns to at most this width. The remainder will be replaced with ellipsis.')
-        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
-                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
-        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
-                                    help='Disable type inference when parsing the input.')
+                                  help='The maximum width of columns to display.')
+        self.argparser.add_argument('--skip-lines', dest='skip_lines', type=int, default=0,
+                                  help='The number of initial lines to skip before parsing.')
+        self.argparser.add_argument('--sniff-limit', dest='sniff_limit', type=int,
+                                  help='Limit CSV dialect sniffing to the specified number of bytes.')
+        self.argparser.add_argument('-n', '--line-numbers', dest='line_numbers', action='store_true',
+                                  help='Include line numbers in the output.')
 
     def main(self):
         table = agate.Table.from_csv(
