@@ -205,11 +205,10 @@ class CSVKitUtility(object):
             kwargs = {}
         else:
             mode = 'rt'
-            kwargs = {'encoding': self.args.encoding}
 
         if not path or path == '-':
             if self.buffers_input:
-                f = six.StringIO(sys.stdin.read())
+                pass
             else:
                 f = sys.stdin
         else:
