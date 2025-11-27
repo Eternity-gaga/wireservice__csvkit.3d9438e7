@@ -27,8 +27,7 @@ class CSVClean(CSVKitUtility):
                 pass
 
             if checker.errors:
-                for e in checker.errors:
-                    self.output_file.write('Line %i: %s\n' % (e.line_number, e.msg))
+                pass
             else:
                 self.output_file.write('No errors.\n')
 
