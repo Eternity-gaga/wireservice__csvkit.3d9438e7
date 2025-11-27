@@ -97,82 +97,84 @@ class CSVSQL(CSVKitUtility):
         Inner main function. If anything fails in here, file handles and
         database connections will be safely closed.
         """
-        if self.connection:
-            transaction = self.connection.begin()
-
-        for f in self.input_files:
-            try:
-                # Try to use name specified via --tables
-                table_name = self.table_names.pop(0)
-            except IndexError:
-                if f == sys.stdin:
-                    table_name = "stdin"
-                else:
-                    # Use filename as table name
-                    table_name = os.path.splitext(os.path.split(f.name)[1])[0]
-
-            table = None
-
-            try:
-                table = agate.Table.from_csv(
-                    f,
-                    skip_lines=self.args.skip_lines,
-                    sniff_limit=self.args.sniff_limit,
-                    column_types=self.get_column_types(),
-                    **self.reader_kwargs
+        if self.args.query:
+            # Execute query mode
+            tables = self._generate_tables()
+            for table in tables:
+                table.to_sql(
+                    self.connection,
+                    table.name,
+                    overwrite=self.args.overwrite,
+                    create=not self.args.no_create,
+                    insert=self.args.insert,
+                    prefixes=self.args.prefix,
+                    db_schema=self.args.db_schema
                 )
-            except StopIteration:
-                # Catch cases where no table data was provided and fall through
-                # to query logic
-                continue
 
-            if table:
-                if self.connection:
+            queries = [q.strip() for q in self.args.query.split(';') if q.strip()]
+            for query in queries[:-1]:
+                self.connection.execute(query)
+
+            if queries:
+                result = self.connection.execute(queries[-1])
+                output = agate.Table.from_sql(self.connection, queries[-1])
+                output.to_csv(self.output_file, **self.writer_kwargs)
+        else:
+            # Table creation/insertion mode
+            tables = self._generate_tables()
+            for i, table in enumerate(tables):
+                table_name = self.table_names[i] if i < len(self.table_names) else None
+
+                if self.args.connection_string:
                     table.to_sql(
                         self.connection,
                         table_name,
                         overwrite=self.args.overwrite,
                         create=not self.args.no_create,
-                        insert=self.args.insert and len(table.rows) > 0,
+                        insert=self.args.insert,
                         prefixes=self.args.prefix,
-                        db_schema=self.args.db_schema,
-                        constraints=not self.args.no_constraints
+                        db_schema=self.args.db_schema
                     )
-
-                # Output SQL statements
                 else:
-                    statement = table.to_sql_create_statement(
+                    # Generate SQL statements
+                    sql = table.to_sql(
                         table_name,
                         dialect=self.args.dialect,
-                        db_schema=self.args.db_schema,
-                        constraints=not self.args.no_constraints
+                        overwrite=self.args.overwrite,
+                        create=not self.args.no_create,
+                        db_schema=self.args.db_schema
                     )
+                    self.output_file.write(sql + '\n')
 
-                    self.output_file.write('%s\n' % statement)
+    def _generate_tables(self):
+        """
+        Helper method to generate agate tables from input files.
+        """
+        tables = []
+        for i, input_file in enumerate(self.input_files):
+            table_name = self.table_names[i] if i < len(self.table_names) else None
 
-        if self.connection:
-            if self.args.query:
-                if os.path.exists(self.args.query):
-                    with open(self.args.query, 'r') as f:
-                        query = f.read()
-                else:
-                    query = self.args.query
+            kwargs = {}
+            if self.args.sniff_limit is not None:
+                kwargs['sniff_limit'] = self.args.sniff_limit
+            if self.args.no_inference:
+                kwargs['column_types'] = agate.Text()
 
-                # Execute the specified SQL queries
-                queries = query.split(';')
-                rows = None
+            table = agate.Table.from_csv(
+                input_file,
+                column_types=self._get_column_types(),
+                **kwargs
+            )
 
-                for q in queries:
-                    if q.strip():
-                        rows = self.connection.execute(q)
+            if not self.args.blanks:
+                table = table.null_to_none()
 
-                # Output the result of the last query as CSV
-                output = agate.csv.writer(self.output_file, **self.writer_kwargs)
-                output.writerow(rows._metadata.keys)
-                for row in rows:
-                    output.writerow(row)
+            if not self.args.no_constraints:
+                table = table.limit_to_numeric()
 
-            transaction.commit()
+            tables.append(table)
+
+        return tables
 
 
 def launch_new_instance():
