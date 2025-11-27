@@ -101,73 +101,6 @@ class CSVStat(CSVKitUtility):
         self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
                                     help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
 
-    def main(self):
-        if self.args.names_only:
-            self.print_column_names()
-            return
-
-        operations = [op for op in OPERATIONS.keys() if getattr(self.args, op + '_only')]
-
-        if len(operations) > 1:
-            self.argparser.error('Only one operation argument may be specified (--mean, --median, etc).')
-
-        if operations and self.args.csv_output:
-            self.argparser.error('You may not specify --csv and an operation (--mean, --median, etc) at the same time.')
-
-        if operations and self.args.count_only:
-            self.argparser.error('You may not specify --count and an operation (--mean, --median, etc) at the same time.')
-
-        if six.PY2:
-            self.output_file = codecs.getwriter('utf-8')(self.output_file)
-
-        if self.args.count_only:
-            count = len(list(agate.csv.reader(self.input_file)))
-
-            if not self.args.no_header_row:
-                count -= 1
-
-            self.output_file.write('Row count: %i\n' % count)
-
-            return
-
-        table = agate.Table.from_csv(
-            self.input_file,
-            skip_lines=self.args.skip_lines,
-            sniff_limit=self.args.sniff_limit,
-            **self.reader_kwargs
-        )
-
-        column_ids = parse_column_identifiers(
-            self.args.columns,
-            table.column_names,
-            self.get_column_offset()
-        )
-
-        kwargs = {}
-
-        if self.args.freq_count:
-            kwargs['freq_count'] = self.args.freq_count
-
-        # Output a single stat
-        if operations:
-            if len(column_ids) == 1:
-                self.print_one(table, column_ids[0], operations[0], label=False, **kwargs)
-            else:
-                for column_id in column_ids:
-                    self.print_one(table, column_id, operations[0], **kwargs)
-        else:
-            stats = {}
-
-            for column_id in column_ids:
-                stats[column_id] = self.calculate_stats(table, column_id, **kwargs)
-
-            # Output as CSV
-            if self.args.csv_output:
-                self.print_csv(table, column_ids, stats)
-            # Output all stats
-            else:
-                self.print_stats(table, column_ids, stats)
-
     def print_one(self, table, column_id, operation, label=True, **kwargs):
         """
         Print data for a single statistic.
@@ -230,63 +163,6 @@ class CSVStat(CSVKitUtility):
 
         return stats
 
-    def print_stats(self, table, column_ids, stats):
-        """
-        Print data for all statistics.
-        """
-        label_column_width = max([len(op_data['label']) for op_data in OPERATIONS.values()])
-
-        for column_id in column_ids:
-            column_name = table.column_names[column_id]
-            column = table.columns[column_id]
-            column_stats = stats[column_id]
-
-            self.output_file.write(('%3i. "%s"\n\n' % (column_id + 1, column_name)))
-
-            for op_name, op_data in OPERATIONS.items():
-                if column_stats[op_name] is None:
-                    continue
-
-                label = u'{label:{label_column_width}}'.format(**{
-                    'label_column_width': label_column_width,
-                    'label': op_data['label']
-                })
-
-                if op_name == 'freq':
-                    for i, row in enumerate(column_stats['freq']):
-                        if i == 0:
-                            self.output_file.write('\t{} '.format(label))
-                        else:
-                            self.output_file.write(u'\t{label:{label_column_width}} '.format(**{
-                                'label_column_width': label_column_width,
-                                'label': ''
-                            }))
-
-                        if isinstance(column.data_type, agate.Number):
-                            v = row[column_name]
-
-                            if isinstance(v, Decimal):
-                                v = format_decimal(v)
-                        else:
-                            v = six.text_type(row[column_name])
-
-                        self.output_file.write(u'{} ({}x)\n'.format(v, row['Count']))
-
-                    continue
-
-                v = column_stats[op_name]
-
-                if op_name == 'nulls' and v:
-                    v = '%s (excluded from calculations)' % v
-                elif op_name == 'len':
-                    v = '%s characters' % v
-
-                self.output_file.write(u'\t{} {}\n'.format(label, v))
-
-            self.output_file.write('\n')
-
-        self.output_file.write('Row count: %s\n' % len(table.rows))
-
     def print_csv(self, table, column_ids, stats):
         """
         Print data for all statistics as a csv table.
@@ -302,18 +178,6 @@ class CSVStat(CSVKitUtility):
             column_stats = stats[column_id]
 
             output_row = [column_id + 1, column_name]
-
-            for op_name, op_data in OPERATIONS.items():
-                if column_stats[op_name] is None:
-                    output_row.append(None)
-                    continue
-
-                if op_name == 'freq':
-                    value = ', '.join([six.text_type(row[column_name]) for row in column_stats['freq']])
-                else:
-                    value = column_stats[op_name]
-
-                output_row.append(value)
 
             writer.writerow(output_row)
 
