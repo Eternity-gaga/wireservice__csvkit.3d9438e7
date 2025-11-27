@@ -32,11 +32,6 @@ def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
     if not streaming:
         output = six.StringIO()
 
-    try:
-        encoding = kwargs['encoding']
-    except KeyError:
-        encoding = None
-
     if isinstance(skip_lines, int):
         while skip_lines > 0:
             f.readline()
