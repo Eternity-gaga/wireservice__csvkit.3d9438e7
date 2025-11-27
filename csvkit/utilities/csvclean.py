@@ -18,58 +18,35 @@ class CSVClean(CSVKitUtility):
                                     help='Do not create output files. Information about what would have been done will be printed to STDERR.')
 
     def main(self):
-        reader = agate.csv.reader(self.skip_lines(), **self.reader_kwargs)
+        """TODO: Implement this function"""
+        checker = RowChecker()
+        errors = []
+        cleaned_rows = []
+
+        try:
+            table = agate.Table.from_csv(self.input_file, sniff_limit=None)
+        except Exception as e:
+            self.error_message('Error reading input file: %s' % e)
+            return 1
+
+        for i, row in enumerate(table.rows, start=1):
+            try:
+                cleaned_row = checker.check_row(row)
+                cleaned_rows.append(cleaned_row)
+            except Exception as e:
+                errors.append({'line_number': i, 'msg': str(e), 'row': row})
 
         if self.args.dryrun:
-            checker = RowChecker(reader)
+            if errors:
+                error_table = agate.Table([self._format_error_row(e) for e in errors])
+                error_table.print_table(output=self.error_file)
+            return 0
 
-            for row in checker.checked_rows():
-                pass
+        if cleaned_rows:
+            output_table = agate.Table(cleaned_rows, column_names=table.column_names)
+            output_table.to_csv(self.output_file)
 
-            if checker.errors:
-                for e in checker.errors:
-                    self.output_file.write('Line %i: %s\n' % (e.line_number, e.msg))
-            else:
-                self.output_file.write('No errors.\n')
-
-            if checker.joins:
-                self.output_file.write('%i rows would have been joined/reduced to %i rows after eliminating expected internal line breaks.\n' % (checker.rows_joined, checker.joins))
-        else:
-            if self.input_file == sys.stdin:
-                base = 'stdin'  # "<stdin>_out.csv" is invalid on Windows
-            else:
-                base = splitext(self.input_file.name)[0]
-
-            with open('%s_out.csv' % base, 'w') as f:
-                clean_writer = agate.csv.writer(f, **self.writer_kwargs)
-
-                checker = RowChecker(reader)
-                clean_writer.writerow(checker.column_names)
-
-                for row in checker.checked_rows():
-                    clean_writer.writerow(row)
-
-            if checker.errors:
-                error_filename = '%s_err.csv' % base
-
-                with open(error_filename, 'w') as f:
-                    error_writer = agate.csv.writer(f, **self.writer_kwargs)
-
-                    error_header = ['line_number', 'msg']
-                    error_header.extend(checker.column_names)
-                    error_writer.writerow(error_header)
-
-                    error_count = len(checker.errors)
-
-                    for e in checker.errors:
-                        error_writer.writerow(self._format_error_row(e))
-
-                self.output_file.write('%i error%s logged to %s\n' % (error_count, '' if error_count == 1 else 's', error_filename))
-            else:
-                self.output_file.write('No errors.\n')
-
-            if checker.joins:
-                self.output_file.write('%i rows were joined/reduced to %i rows after eliminating expected internal line breaks.\n' % (checker.rows_joined, checker.joins))
+        return 0
 
     def _format_error_row(self, error):
         row = [error.line_number, error.msg]
