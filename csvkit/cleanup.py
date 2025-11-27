@@ -25,13 +25,6 @@ class RowChecker(object):
     Iterate over rows of a CSV producing cleaned rows and storing error rows.
     """
 
-    def __init__(self, reader):
-        self.reader = reader
-        self.column_names = next(reader)
-        self.errors = []
-        self.rows_joined = 0
-        self.joins = 0
-
     def checked_rows(self):
         """
         A generator which yields rows which are ready to write to output.
@@ -85,3 +78,10 @@ class RowChecker(object):
                 joinable_row_errors = []
 
             line_number = self.reader.line_num
+
+    def __init__(self, reader):
+        self.reader = reader
+        self.column_names = next(reader)
+        self.errors = []
+        self.rows_joined = 0
+        self.joins = 0
