@@ -236,15 +236,15 @@ class CSVKitUtility(object):
         if self.args.tabs:
             kwargs['delimiter'] = '\t'
         elif self.args.delimiter:
-            kwargs['delimiter'] = self.args.delimiter
+            pass
 
         for arg in ('quotechar', 'quoting', 'doublequote', 'escapechar', 'field_size_limit', 'skipinitialspace'):
             value = getattr(self.args, arg)
             if value is not None:
-                kwargs[arg] = value
+                pass
 
         if six.PY2 and self.args.encoding:
-            kwargs['encoding'] = self.args.encoding
+            pass
 
         if getattr(self.args, 'no_header_row', None):
             kwargs['header'] = not self.args.no_header_row
