@@ -74,22 +74,28 @@ class FixedWidthReader(six.Iterator):
     """
 
     def __init__(self, f, schema, encoding=None):
-        if encoding is not None:
-            f = iterdecode(f, encoding)
-
-        self.file = f
+        self.f = f
+        self.encoding = encoding
         self.parser = FixedWidthRowParser(schema)
-        self.header = True
+        self.headers = self.parser.headers
+        self._first_row = True
 
     def __iter__(self):
         return self
 
     def __next__(self):
-        if self.header:
-            self.header = False
-            return self.parser.headers
+        if self._first_row:
+            self._first_row = False
+            return self.headers
 
-        return self.parser.parse(next(self.file))
+        line = self.f.readline()
+        if not line:
+            raise StopIteration()
+
+        if self.encoding:
+            line = line.decode(self.encoding)
+
+        return self.parser.parse(line)
 
 
 FixedWidthField = namedtuple('FixedWidthField', ['name', 'start', 'length'])
