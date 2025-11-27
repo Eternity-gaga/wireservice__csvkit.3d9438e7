@@ -104,23 +104,29 @@ class FixedWidthRowParser(object):
     """
 
     def __init__(self, schema):
-        self.fields = []  # A list of FixedWidthFields
-
-        schema_reader = agate.csv.reader(schema)
-        schema_decoder = SchemaDecoder(next(schema_reader))
-
-        for i, row in enumerate(schema_reader):
-            try:
-                self.fields.append(schema_decoder(row))
-            except Exception as e:
-                raise ValueError("Error reading schema at line %i: %s" % (i + 2, e))
+        """Initialize the parser with the given schema"""
+        import csv
+        
+        # Read schema file
+        schema_reader = csv.reader(schema)
+        header = next(schema_reader)
+        decoder = SchemaDecoder(header)
+        
+        # Parse all field definitions from schema
+        self._fields = []
+        for row in schema_reader:
+            self._fields.append(decoder(row))
+        
+        # Sort fields by start position to ensure proper parsing order
+        self._fields.sort(key=lambda f: f.start)
 
     def parse(self, line):
+        """Parse a fixed-width line into a list of field values"""
         values = []
-
-        for field in self.fields:
-            values.append(line[field.start:field.start + field.length].strip())
-
+        for field in self._fields:
+            # Extract the field value and strip whitespace
+            value = line[field.start:field.start + field.length].strip()
+            values.append(value)
         return values
 
     def parse_dict(self, line):
@@ -132,7 +138,8 @@ class FixedWidthRowParser(object):
 
     @property
     def headers(self):
-        return [field.name for field in self.fields]
+        """Return the list of column headers from the schema"""
+        return [field.name for field in self._fields]
 
 
 class SchemaDecoder(object):
