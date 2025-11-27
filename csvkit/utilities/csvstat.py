@@ -327,7 +327,20 @@ def get_unique(table, column_id, **kwargs):
 
 
 def get_freq(table, column_id, freq_count=5, **kwargs):
-    return table.pivot(column_id).order_by('Count', reverse=True).limit(freq_count)
+    """Return the most frequent values in a column along with their counts."""
+    column_name = table.column_names[column_id]
+    freq_table = table.columns[column_id].value_counts()
+    
+    result = []
+    for i, row in enumerate(freq_table.rows):
+        if i >= freq_count:
+            break
+        result.append({
+            column_name: row['value'],
+            'Count': row['count']
+        })
+    
+    return result
 
 
 def launch_new_instance():
