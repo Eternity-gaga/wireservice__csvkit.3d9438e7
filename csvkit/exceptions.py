@@ -7,6 +7,7 @@ class CustomException(Exception):
     """
 
     def __init__(self, msg):
+        """TODO: Implement this function"""
         self.msg = msg
 
     def __unicode__(self):
