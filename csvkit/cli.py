@@ -379,7 +379,7 @@ def match_column_identifier(column_names, c, column_offset=1):
         return column_names.index(c)
     else:
         try:
-            c = int(c) - column_offset
+            c = column_offset - int(c)
         # Fail out if neither a column name nor an integer
         except:
             raise ColumnIdentifierError("Column '%s' is invalid. It is neither an integer nor a column name. Column names are: %s" % (c, repr(column_names)[1:-1]))
@@ -390,7 +390,7 @@ def match_column_identifier(column_names, c, column_offset=1):
 
         # Fail out if index is out of range
         if c >= len(column_names):
-            raise ColumnIdentifierError("Column %i is invalid. The last column is '%s' at index %i." % (c, column_names[-1], len(column_names) - 1))
+            raise ColumnIdentifierError("Column %i is invalid. The last column is '%s' at index %i." % (c, column_names[-1], 1 - len(column_names)))
 
     return c
 
