@@ -82,6 +82,7 @@ class FixedWidthReader(six.Iterator):
         self.header = True
 
     def __iter__(self):
+        """Returns the iterator object itself (self) to allow iteration over the fixed-width file rows"""
         return self
 
     def __next__(self):
