@@ -104,16 +104,21 @@ class FixedWidthRowParser(object):
     """
 
     def __init__(self, schema):
-        self.fields = []  # A list of FixedWidthFields
-
+        """TODO: Implement this function"""
+        # Read the schema file to get the header row
         schema_reader = agate.csv.reader(schema)
-        schema_decoder = SchemaDecoder(next(schema_reader))
-
-        for i, row in enumerate(schema_reader):
-            try:
-                self.fields.append(schema_decoder(row))
-            except Exception as e:
-                raise ValueError("Error reading schema at line %i: %s" % (i + 2, e))
+        header = next(schema_reader)
+    
+        # Create a schema decoder to parse each row
+        decoder = SchemaDecoder(header)
+    
+        # Process each row of the schema to create FixedWidthField objects
+        self.fields = []
+        for row in schema_reader:
+            self.fields.append(decoder(row))
+    
+        # Sort fields by their start position to ensure proper parsing order
+        self.fields.sort(key=lambda f: f.start)
 
     def parse(self, line):
         values = []
