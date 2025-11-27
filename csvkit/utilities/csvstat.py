@@ -177,21 +177,6 @@ class CSVStat(CSVKitUtility):
         op_name = operation
         getter = globals().get('get_%s' % op_name, None)
 
-        with warnings.catch_warnings():
-            warnings.simplefilter('ignore', agate.NullCalculationWarning)
-
-            try:
-                if getter:
-                    stat = getter(table, column_id, **kwargs)
-                else:
-                    op = OPERATIONS[op_name]['aggregation']
-                    stat = table.aggregate(op(column_id))
-
-                    if isinstance(stat, Decimal):
-                        stat = format_decimal(stat)
-            except:
-                stat = None
-
         # Formatting
         if op_name == 'freq':
             stat = ', '.join([(u'"%s": %s' % (six.text_type(row[column_name]), row['Count'])) for row in stat])
