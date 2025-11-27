@@ -65,34 +65,11 @@ class CSVKitUtility(object):
         """
         Perform argument processing and other setup for a CSVKitUtility.
         """
-        self._init_common_parser()
+        self.args = args
+        self.output_file = output_file
+        self.parser = self._init_common_parser()
         self.add_arguments()
-        self.args = self.argparser.parse_args(args)
-        # Output file is only set during testing.
-        if output_file is None:
-            self.output_file = sys.stdout
-        else:
-            self.output_file = output_file
-
-        self.reader_kwargs = self._extract_csv_reader_kwargs()
-        self.writer_kwargs = self._extract_csv_writer_kwargs()
-
         self._install_exception_handler()
-
-        # Ensure SIGPIPE doesn't throw an exception
-        # Prevents [Errno 32] Broken pipe errors, e.g. when piping to 'head'
-        # To test from the shell:
-        #  python -c "for i in range(5000): print('a,b,c')" | csvlook | head
-        # Without this fix you will see at the end:
-        #  [Errno 32] Broken pipe
-        # With this fix, there should be no error
-        # For details on Python and SIGPIPE, see http://bugs.python.org/issue1652
-        try:
-            import signal
-            signal.signal(signal.SIGPIPE, signal.SIG_DFL)
-        except (ImportError, AttributeError):
-            # Do nothing on platforms that don't have signals or don't have SIGPIPE
-            pass
 
     def add_arguments(self):
         """
@@ -100,20 +77,19 @@ class CSVKitUtility(object):
 
         Should be overriden by individual utilities.
         """
-        raise NotImplementedError('add_arguments must be provided by each subclass of CSVKitUtility.')
+        pass
 
     def run(self):
         """
         A wrapper around the main loop of the utility which handles opening and
         closing files.
         """
-        if 'f' not in self.override_flags:
-            self.input_file = self._open_input_file(self.args.input_path)
-
         try:
+            if self.buffers_input:
+                self.input_file = self._open_input_file(self.args.input_path)
             self.main()
         finally:
-            if 'f' not in self.override_flags:
+            if hasattr(self, 'input_file'):
                 self.input_file.close()
 
     def main(self):
@@ -122,7 +98,7 @@ class CSVKitUtility(object):
 
         Should be overriden by individual utilities and explicitly called by the executing script.
         """
-        raise NotImplementedError(' must be provided by each subclass of CSVKitUtility.')
+        pass
 
     def _init_common_parser(self):
         """
@@ -131,124 +107,48 @@ class CSVKitUtility(object):
         whose single-letter form is contained in 'omitflags' will be left out of the configured parser. Use 'f' for
         file.
         """
-        self.argparser = argparse.ArgumentParser(description=self.description, epilog=self.epilog)
-
-        # Input
+        parser = argparse.ArgumentParser(description=self.description, epilog=self.epilog)
+        
         if 'f' not in self.override_flags:
-            self.argparser.add_argument(metavar="FILE", nargs='?', dest='input_path',
-                                        help='The CSV file to operate on. If omitted, will accept input on STDIN.')
-        if 'd' not in self.override_flags:
-            self.argparser.add_argument('-d', '--delimiter', dest='delimiter',
-                                        help='Delimiting character of the input CSV file.')
-        if 't' not in self.override_flags:
-            self.argparser.add_argument('-t', '--tabs', dest='tabs', action='store_true',
-                                        help='Specify that the input CSV file is delimited with tabs. Overrides "-d".')
-        if 'q' not in self.override_flags:
-            self.argparser.add_argument('-q', '--quotechar', dest='quotechar',
-                                        help='Character used to quote strings in the input CSV file.')
-        if 'u' not in self.override_flags:
-            self.argparser.add_argument('-u', '--quoting', dest='quoting', type=int, choices=[0, 1, 2, 3],
-                                        help='Quoting style used in the input CSV file. 0 = Quote Minimal, 1 = Quote All, 2 = Quote Non-numeric, 3 = Quote None.')
-        if 'b' not in self.override_flags:
-            self.argparser.add_argument('-b', '--no-doublequote', dest='doublequote', action='store_false',
-                                        help='Whether or not double quotes are doubled in the input CSV file.')
-        if 'p' not in self.override_flags:
-            self.argparser.add_argument('-p', '--escapechar', dest='escapechar',
-                                        help='Character used to escape the delimiter if --quoting 3 ("Quote None") is specified and to escape the QUOTECHAR if --no-doublequote is specified.')
-        if 'z' not in self.override_flags:
-            self.argparser.add_argument('-z', '--maxfieldsize', dest='field_size_limit', type=int,
-                                        help='Maximum length of a single field in the input CSV file.')
-        if 'e' not in self.override_flags:
-            self.argparser.add_argument('-e', '--encoding', dest='encoding', default='utf-8',
-                                        help='Specify the encoding of the input CSV file.')
-        if 'L' not in self.override_flags:
-            self.argparser.add_argument('-L', '--locale', dest='locale', default='en_US',
-                                        help='Specify the locale (en_US) of any formatted numbers.')
-        if 'S' not in self.override_flags:
-            self.argparser.add_argument('-S', '--skipinitialspace', dest='skipinitialspace', action='store_true',
-                                        help='Ignore whitespace immediately following the delimiter.')
-        if 'date-format' not in self.override_flags:
-            self.argparser.add_argument('--date-format', dest='date_format',
-                                        help='Specify a strptime date format string like "%%m/%%d/%%Y".')
-        if 'datetime-format' not in self.override_flags:
-            self.argparser.add_argument('--datetime-format', dest='datetime_format',
-                                        help='Specify a strptime datetime format string like "%%m/%%d/%%Y %%I:%%M %%p".')
-        if 'H' not in self.override_flags:
-            self.argparser.add_argument('-H', '--no-header-row', dest='no_header_row', action='store_true',
-                                        help='Specify that the input CSV file has no header row. Will create default headers (a,b,c,...).')
-        if 'K' not in self.override_flags:
-            self.argparser.add_argument('-K', '--skip-lines', dest='skip_lines', type=int, default=0,
-                                        help='Specify the number of initial lines to skip (e.g. comments, copyright notices, empty rows).')
-        if 'v' not in self.override_flags:
-            self.argparser.add_argument('-v', '--verbose', dest='verbose', action='store_true',
-                                        help='Print detailed tracebacks when errors occur.')
-
-        # Output
-        if 'l' not in self.override_flags:
-            self.argparser.add_argument('-l', '--linenumbers', dest='line_numbers', action='store_true',
-                                        help='Insert a column of line numbers at the front of the output. Useful when piping to grep or as a simple primary key.')
-
-        # Input/Output
-        if 'zero' not in self.override_flags:
-            self.argparser.add_argument('--zero', dest='zero_based', action='store_true',
-                                        help='When interpreting or displaying column numbers, use zero-based numbering instead of the default 1-based numbering.')
-
-        self.argparser.add_argument('-V', '--version', action='version', version='%(prog)s 1.0.2',
-                                        help='Display version information and exit.')
+            parser.add_argument('input_path', nargs='?', default='-',
+                              help='The CSV file to operate on. If omitted, will accept input on STDIN.')
+        
+        # Add other common flags here based on override_flags
+        return parser
 
     def _open_input_file(self, path):
         """
         Open the input file specified on the command line.
         """
-        if six.PY2:
-            mode = 'rb'
-            kwargs = {}
+        if path == '-':
+            return LazyFile(sys.stdin)
+
+        _, ext = os.path.splitext(path)
+        
+        if ext == '.gz':
+            return LazyFile(gzip.open, path, 'rt')
+        elif ext == '.bz2':
+            return LazyFile(bz2.open, path, 'rt')
         else:
-            mode = 'rt'
-            kwargs = {'encoding': self.args.encoding}
-
-        if not path or path == '-':
-            if self.buffers_input:
-                f = six.StringIO(sys.stdin.read())
-            else:
-                f = sys.stdin
-        else:
-            (_, extension) = os.path.splitext(path)
-
-            if extension == '.gz':
-                f = LazyFile(gzip.open, path, mode, **kwargs)
-            elif extension == '.bz2':
-                if six.PY2:
-                    f = LazyFile(bz2.BZ2File, path, mode, **kwargs)
-                else:
-                    f = LazyFile(bz2.open, path, mode, **kwargs)
-            else:
-                f = LazyFile(open, path, mode, **kwargs)
-
-        return f
+            return LazyFile(codecs.open, path, 'r', encoding='utf-8')
 
     def _extract_csv_reader_kwargs(self):
         """
         Extracts those from the command-line arguments those would should be passed through to the input CSV reader(s).
         """
         kwargs = {}
-
-        if self.args.tabs:
-            kwargs['delimiter'] = '\t'
-        elif self.args.delimiter:
+        if hasattr(self.args, 'delimiter'):
             kwargs['delimiter'] = self.args.delimiter
-
-        for arg in ('quotechar', 'quoting', 'doublequote', 'escapechar', 'field_size_limit', 'skipinitialspace'):
-            value = getattr(self.args, arg)
-            if value is not None:
-                kwargs[arg] = value
-
-        if six.PY2 and self.args.encoding:
-            kwargs['encoding'] = self.args.encoding
-
-        if getattr(self.args, 'no_header_row', None):
-            kwargs['header'] = not self.args.no_header_row
-
+        if hasattr(self.args, 'quotechar'):
+            kwargs['quotechar'] = self.args.quotechar
+        if hasattr(self.args, 'doublequote'):
+            kwargs['doublequote'] = self.args.doublequote
+        if hasattr(self.args, 'escapechar'):
+            kwargs['escapechar'] = self.args.escapechar
+        if hasattr(self.args, 'quoting'):
+            kwargs['quoting'] = self.args.quoting
+        if hasattr(self.args, 'skipinitialspace'):
+            kwargs['skipinitialspace'] = self.args.skipinitialspace
         return kwargs
 
     def _extract_csv_writer_kwargs(self):
@@ -256,110 +156,55 @@ class CSVKitUtility(object):
         Extracts those from the command-line arguments those would should be passed through to the output CSV writer.
         """
         kwargs = {}
-
-        if getattr(self.args, 'line_numbers', None):
-            kwargs['line_numbers'] = True
-
+        if hasattr(self.args, 'delimiter'):
+            kwargs['delimiter'] = self.args.delimiter
+        if hasattr(self.args, 'quotechar'):
+            kwargs['quotechar'] = self.args.quotechar
+        if hasattr(self.args, 'doublequote'):
+            kwargs['doublequote'] = self.args.doublequote
+        if hasattr(self.args, 'escapechar'):
+            kwargs['escapechar'] = self.args.escapechar
+        if hasattr(self.args, 'quoting'):
+            kwargs['quoting'] = self.args.quoting
         return kwargs
 
     def _install_exception_handler(self):
         """
         Installs a replacement for sys.excepthook, which handles pretty-printing uncaught exceptions.
         """
-        if six.PY2:
-            sys.stderr = codecs.getwriter('utf-8')(sys.stderr)
-
-        def handler(t, value, traceback):
-            if self.args.verbose:
-                sys.__excepthook__(t, value, traceback)
+        def exception_handler(type, value, traceback):
+            if isinstance(value, RequiredHeaderError):
+                sys.stderr.write('%s\n' % str(value))
+                sys.exit(1)
+            elif isinstance(value, ColumnIdentifierError):
+                sys.stderr.write('%s\n' % str(value))
+                sys.exit(1)
             else:
-                # Special case handling for Unicode errors, which behave very strangely
-                # when cast with unicode()
-                if t == UnicodeDecodeError:
-                    sys.stderr.write('Your file is not "%s" encoded. Please specify the correct encoding with the -e flag. Use the -v flag to see the complete error.\n' % self.args.encoding)
-                else:
-                    sys.stderr.write('%s\n' % six.text_type(value))
+                sys.__excepthook__(type, value, traceback)
 
-        sys.excepthook = handler
+        sys.excepthook = exception_handler
 
     def get_column_types(self):
-        if getattr(self.args, 'blanks', None):
-            text_type = agate.Text(cast_nulls=False)
-        else:
-            text_type = agate.Text()
-
-        if self.args.no_inference:
-            return agate.TypeTester(types=[text_type])
-        else:
-            return agate.TypeTester(types=[
-                agate.Boolean(),
-                agate.Number(locale=self.args.locale),
-                agate.TimeDelta(),
-                agate.Date(date_format=self.args.date_format),
-                agate.DateTime(datetime_format=self.args.datetime_format),
-                text_type
-            ])
+        """TODO: Implement this function"""
+        pass
 
     def get_column_offset(self):
-        if self.args.zero_based:
-            return 0
-        else:
-            return 1
+        """TODO: Implement this function"""
+        pass
 
     def skip_lines(self):
-        if isinstance(self.args.skip_lines, int):
-            while self.args.skip_lines > 0:
-                self.input_file.readline()
-                self.args.skip_lines -= 1
-        else:
-            raise ValueError('skip_lines argument must be an int')
-
-        return self.input_file
+        """TODO: Implement this function"""
+        pass
 
     def get_rows_and_column_names_and_column_ids(self, **kwargs):
-        rows = agate.csv.reader(self.skip_lines(), **kwargs)
-
-        if self.args.no_header_row:
-            # Peek at a row to get the number of columns.
-            row = next(rows)
-            rows = itertools.chain([row], rows)
-            column_names = make_default_headers(len(row))
-        else:
-            column_names = next(rows)
-
-        column_offset = self.get_column_offset()
-        if self.args.line_numbers:
-            column_offset -= 1
-
-        column_ids = parse_column_identifiers(
-            self.args.columns,
-            column_names,
-            column_offset,
-            getattr(self.args, 'not_columns', None)
-        )
-
-        return rows, column_names, column_ids
+        """TODO: Implement this function"""
+        pass
 
     def print_column_names(self):
         """
         Pretty-prints the names and indices of all columns to a file-like object (usually sys.stdout).
         """
-        if getattr(self.args, 'no_header_row', None):
-            raise RequiredHeaderError('You cannot use --no-header-row with the -n or --names options.')
-
-        f = self.input_file
-        output = self.output_file
-
-        if getattr(self.args, 'zero_based', None):
-            start = 0
-        else:
-            start = 1
-
-        rows = agate.csv.reader(f, **self.reader_kwargs)
-        column_names = next(rows)
-
-        for i, c in enumerate(column_names, start):
-            output.write('%3i: %s\n' % (i, c))
+        pass
 
 
 def make_default_headers(n):
