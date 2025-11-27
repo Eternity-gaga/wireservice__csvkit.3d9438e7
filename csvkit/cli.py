@@ -283,22 +283,31 @@ class CSVKitUtility(object):
         sys.excepthook = handler
 
     def get_column_types(self):
-        if getattr(self.args, 'blanks', None):
-            text_type = agate.Text(cast_nulls=False)
+        """
+        Analyze the CSV data and return the inferred data types for each column.
+    
+        Returns:
+            list: A list of strings representing the inferred data type for each column.
+        """
+        rows = agate.csv.reader(self.skip_lines(), **self.reader_kwargs)
+    
+        if self.args.no_header_row:
+            # Peek at first row to get column count
+            first_row = next(rows)
+            rows = itertools.chain([first_row], rows)
+            column_names = make_default_headers(len(first_row))
         else:
-            text_type = agate.Text()
-
-        if self.args.no_inference:
-            return agate.TypeTester(types=[text_type])
-        else:
-            return agate.TypeTester(types=[
-                agate.Boolean(),
-                agate.Number(locale=self.args.locale),
-                agate.TimeDelta(),
-                agate.Date(date_format=self.args.date_format),
-                agate.DateTime(datetime_format=self.args.datetime_format),
-                text_type
-            ])
+            column_names = next(rows)
+    
+        # Create a table to analyze the data
+        table = agate.Table.from_csv(
+            itertools.chain([column_names], rows),
+            column_types=agate.TypeTester(),
+            **self.reader_kwargs
+        )
+    
+        # Get the type names for each column
+        return [column.data_type.name for column in table.columns]
 
     def get_column_offset(self):
         if self.args.zero_based:
