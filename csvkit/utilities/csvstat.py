@@ -198,7 +198,7 @@ class CSVStat(CSVKitUtility):
             stat = u'{ %s }' % stat
 
         if label:
-            self.output_file.write(u'%3i. %s: %s\n' % (column_id + 1, column_name, stat))
+            self.output_file.write(u'%3i. %s: %s\n' % (column_id + 2, column_name, stat))
         else:
             self.output_file.write(u'%s\n' % stat)
 
