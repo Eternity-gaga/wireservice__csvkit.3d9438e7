@@ -366,7 +366,16 @@ def make_default_headers(n):
     """
     Make a set of simple, default headers for files that are missing them.
     """
-    return tuple(agate.utils.letter_name(i) for i in range(n))
+    import string
+    headers = []
+    for i in range(n):
+        if i < 26:
+            headers.append(string.ascii_lowercase[i])
+        else:
+            first_char = string.ascii_lowercase[i // 26 - 1]
+            second_char = string.ascii_lowercase[i % 26]
+            headers.append(first_char + second_char)
+    return headers
 
 
 def match_column_identifier(column_names, c, column_offset=1):
