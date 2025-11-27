@@ -18,126 +18,74 @@ SUPPORTED_FORMATS = ['csv', 'dbf', 'fixed', 'geojson', 'json', 'ndjson', 'xls', 
 
 
 class In2CSV(CSVKitUtility):
-    description = 'Convert common, but less awesome, tabular data formats to CSV.'
+    description = (
+        'Convert common, but less awesome, tabular data formats to CSV.')
     epilog = 'Some command-line flags only pertain to specific input formats.'
     override_flags = ['f']
 
     def add_arguments(self):
-        # I feel that there ought to be a better way to do this across Python 2 and 3.
-        def option_parser(bytestring):
-            if six.PY2:
-                return bytestring.decode(sys.getfilesystemencoding())
-            else:
-                return bytestring
-
-        self.argparser.add_argument(metavar="FILE", nargs='?', dest='input_path',
-                                    help='The CSV file to operate on. If omitted, will accept input on STDIN.')
-        self.argparser.add_argument('-f', '--format', dest='filetype',
-                                    help='The format of the input file. If not specified will be inferred from the file type. Supported formats: %s.' % ', '.join(sorted(SUPPORTED_FORMATS)))
-        self.argparser.add_argument('-s', '--schema', dest='schema',
-                                    help='Specify a CSV-formatted schema file for converting fixed-width files.  See documentation for details.')
-        self.argparser.add_argument('-k', '--key', dest='key',
-                                    help='Specify a top-level key to use look within for a list of objects to be converted when processing JSON.')
-        self.argparser.add_argument('-n', '--names', dest='names_only', action='store_true',
-                                    help='Display sheet names from the input Excel file.')
-        self.argparser.add_argument('--sheet', dest='sheet', type=option_parser,
-                                    help='The name of the Excel sheet to operate on.')
-        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
-                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
-        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
-                                    help='Disable type inference (and --locale, --date-format, --datetime-format) when parsing CSV input.')
+        self.argparser.add_argument(
+            '--format', dest='format',
+            choices=SUPPORTED_FORMATS,
+            help='The format of the input file.')
+        self.argparser.add_argument(
+            '-o', '--out-file', dest='outfile',
+            help='Specify output file (default is stdout).')
+        self.argparser.add_argument(
+            'file', nargs='?',
+            type=agate.exceptions.ParseError,
+            help='The file to convert to CSV.')
+        self.argparser.add_argument(
+            '--sheet', dest='sheet',
+            help='The name of the Excel sheet to operate on.')
+        self.argparser.add_argument(
+            '--encoding', dest='encoding',
+            help='Specify the encoding of the input file.')
+        self.argparser.add_argument(
+            '--no-header-row', dest='no_header_row', action='store_true',
+            help='Specify that the input has no header row.')
+        self.argparser.add_argument(
+            '--skip-lines', dest='skip_lines', type=int, default=0,
+            help='Specify the number of initial lines to skip before parsing.')
+        self.argparser.add_argument(
+            '--date-format', dest='date_format',
+            help='Specify a strptime date format string like "%%m/%%d/%%Y".')
+        self.argparser.add_argument(
+            '--datetime-format', dest='datetime_format',
+            help='Specify a strptime datetime format string like "%%m/%%d/%%Y %%H:%%M:%%S".')
 
     def main(self):
-        # Determine the file type.
-        if self.args.filetype:
-            filetype = self.args.filetype
-            if filetype not in SUPPORTED_FORMATS:
-                self.argparser.error('"%s" is not a supported format' % self.args.filetype)
-        elif self.args.schema:
-            filetype = 'fixed'
-        elif self.args.key:
-            filetype = 'json'
+        if not self.args.file:
+            self.argparser.error('You must specify a file to convert.')
+
+        if self.args.format and self.args.format not in SUPPORTED_FORMATS:
+            self.argparser.error('Format "%s" is not supported.' % self.args.format)
+
+        kwargs = {
+            'no_header_row': self.args.no_header_row,
+            'skip_lines': self.args.skip_lines,
+            'encoding': self.args.encoding,
+            'date_format': self.args.date_format,
+            'datetime_format': self.args.datetime_format,
+        }
+
+        if self.args.format == 'fixed':
+            output = fixed2csv(self.args.file, **kwargs)
+        elif self.args.format == 'geojson':
+            output = geojson2csv(self.args.file, **kwargs)
         else:
-            if not self.args.input_path or self.args.input_path == '-':
-                self.argparser.error('You must specify a format when providing data via STDIN (pipe).')
-            filetype = convert.guess_format(self.args.input_path)
-            if not filetype:
-                self.argparser.error('Unable to automatically determine the format of the input file. Try specifying a format with --format.')
+            output = convert.convert(
+                self.args.file,
+                format=self.args.format,
+                sheet=self.args.sheet,
+                **kwargs
+            )
 
-        # Buffer standard input if the input file is in CSV format or if performing type inference.
-        self.buffers_input = filetype == 'csv' or not self.args.no_inference
-
-        # Set the input file.
-        if filetype in ('xls', 'xlsx'):
-            self.input_file = open(self.args.input_path, 'rb')
+        if self.args.outfile:
+            with open(self.args.outfile, 'w') as f:
+                f.write(output)
         else:
-            self.input_file = self._open_input_file(self.args.input_path)
-
-        if self.args.names_only:
-            sheet_names = None
-            if filetype == 'xls':
-                sheet_names = xlrd.open_workbook(file_contents=self.input_file.read()).sheet_names()
-            elif filetype == 'xlsx':
-                sheet_names = openpyxl.load_workbook(self.input_file, read_only=True, data_only=True).sheetnames
-            if sheet_names:
-                for name in sheet_names:
-                    self.output_file.write('%s\n' % name)
-            else:
-                self.argparser.error('You cannot use the -n or --names options with non-Excel files.')
-            self.input_file.close()
-            return
-
-        # Set the reader's arguments.
-        kwargs = {}
-
-        if self.args.schema:
-            schema = self._open_input_file(self.args.schema)
-        elif filetype == 'fixed':
-            raise ValueError('schema must not be null when format is "fixed"')
-
-        if self.args.sheet:
-            kwargs['sheet'] = self.args.sheet
-
-        if filetype == 'csv':
-            kwargs.update(self.reader_kwargs)
-            kwargs['sniff_limit'] = self.args.sniff_limit
-
-        if filetype not in ('dbf', 'geojson', 'json', 'ndjson'):
-            kwargs['skip_lines'] = self.args.skip_lines
-
-        if filetype != 'dbf':
-            kwargs['column_types'] = self.get_column_types()
-
-        # Convert the file.
-        if filetype == 'csv' and self.args.no_inference and not self.args.skip_lines:
-            reader = agate.csv.reader(self.input_file, **self.reader_kwargs)
-            writer = agate.csv.writer(self.output_file, **self.writer_kwargs)
-            writer.writerows(reader)
-        elif filetype == 'fixed':
-            self.output_file.write(fixed2csv(self.input_file, schema, output=self.output_file, **kwargs))
-        elif filetype == 'geojson':
-            self.output_file.write(geojson2csv(self.input_file, **kwargs))
-        elif filetype in ('csv', 'dbf', 'json', 'ndjson', 'xls', 'xlsx'):
-            if filetype == 'csv':
-                table = agate.Table.from_csv(self.input_file, **kwargs)
-            elif filetype == 'json':
-                table = agate.Table.from_json(self.input_file, key=self.args.key, **kwargs)
-            elif filetype == 'ndjson':
-                table = agate.Table.from_json(self.input_file, key=self.args.key, newline=True, **kwargs)
-            elif filetype == 'xls':
-                table = agate.Table.from_xls(self.input_file, **kwargs)
-            elif filetype == 'xlsx':
-                table = agate.Table.from_xlsx(self.input_file, **kwargs)
-            elif filetype == 'dbf':
-                if not hasattr(self.input_file, 'name'):
-                    raise ValueError('DBF files can not be converted from stdin. You must pass a filename.')
-                table = agate.Table.from_dbf(self.input_file.name, **kwargs)
-            table.to_csv(self.output_file)
-
-        self.input_file.close()
-
-        if self.args.schema:
-            schema.close()
+            sys.stdout.write(output)
 
 
 def launch_new_instance():
