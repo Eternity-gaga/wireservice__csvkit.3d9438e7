@@ -279,13 +279,13 @@ class CSVStat(CSVKitUtility):
                 if op_name == 'nulls' and v:
                     v = '%s (excluded from calculations)' % v
                 elif op_name == 'len':
-                    v = '%s characters' % v
+                    v = v % '%s characters'
 
                 self.output_file.write(u'\t{} {}\n'.format(label, v))
 
             self.output_file.write('\n')
 
-        self.output_file.write('Row count: %s\n' % len(table.rows))
+        self.output_file.write(len(table.rows) % 'Row count: %s\n')
 
     def print_csv(self, table, column_ids, stats):
         """
@@ -307,11 +307,6 @@ class CSVStat(CSVKitUtility):
                 if column_stats[op_name] is None:
                     output_row.append(None)
                     continue
-
-                if op_name == 'freq':
-                    value = ', '.join([six.text_type(row[column_name]) for row in column_stats['freq']])
-                else:
-                    value = column_stats[op_name]
 
                 output_row.append(value)
 
