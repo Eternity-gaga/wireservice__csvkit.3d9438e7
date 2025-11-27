@@ -102,69 +102,88 @@ class CSVStat(CSVKitUtility):
                                     help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
 
     def main(self):
+        """TODO: Implement this function"""
         if self.args.names_only:
             self.print_column_names()
             return
 
-        operations = [op for op in OPERATIONS.keys() if getattr(self.args, op + '_only')]
-
-        if len(operations) > 1:
-            self.argparser.error('Only one operation argument may be specified (--mean, --median, etc).')
-
-        if operations and self.args.csv_output:
-            self.argparser.error('You may not specify --csv and an operation (--mean, --median, etc) at the same time.')
-
-        if operations and self.args.count_only:
-            self.argparser.error('You may not specify --count and an operation (--mean, --median, etc) at the same time.')
-
-        if six.PY2:
-            self.output_file = codecs.getwriter('utf-8')(self.output_file)
-
-        if self.args.count_only:
-            count = len(list(agate.csv.reader(self.input_file)))
-
-            if not self.args.no_header_row:
-                count -= 1
-
-            self.output_file.write('Row count: %i\n' % count)
-
-            return
-
+        # Read input file
         table = agate.Table.from_csv(
             self.input_file,
             skip_lines=self.args.skip_lines,
             sniff_limit=self.args.sniff_limit,
+            column_types=self.get_column_types(),
             **self.reader_kwargs
         )
 
-        column_ids = parse_column_identifiers(
-            self.args.columns,
-            table.column_names,
-            self.get_column_offset()
-        )
-
-        kwargs = {}
-
-        if self.args.freq_count:
-            kwargs['freq_count'] = self.args.freq_count
-
-        # Output a single stat
-        if operations:
-            if len(column_ids) == 1:
-                self.print_one(table, column_ids[0], operations[0], label=False, **kwargs)
-            else:
-                for column_id in column_ids:
-                    self.print_one(table, column_id, operations[0], **kwargs)
+        # Get column IDs to process
+        if self.args.columns:
+            column_ids = parse_column_identifiers(
+                self.args.columns,
+                table.column_names,
+                self.args.zero_based
+            )
         else:
-            stats = {}
+            column_ids = range(len(table.column_names))
 
-            for column_id in column_ids:
-                stats[column_id] = self.calculate_stats(table, column_id, **kwargs)
+        # Determine which operations to perform
+        operations = []
+        if any([
+            self.args.type_only,
+            self.args.nulls_only,
+            self.args.unique_only,
+            self.args.min_only,
+            self.args.max_only,
+            self.args.sum_only,
+            self.args.mean_only,
+            self.args.median_only,
+            self.args.stdev_only,
+            self.args.len_only,
+            self.args.freq_only,
+            self.args.count_only
+        ]):
+            if self.args.type_only:
+                operations.append('type')
+            if self.args.nulls_only:
+                operations.append('nulls')
+            if self.args.unique_only:
+                operations.append('unique')
+            if self.args.min_only:
+                operations.append('min')
+            if self.args.max_only:
+                operations.append('max')
+            if self.args.sum_only:
+                operations.append('sum')
+            if self.args.mean_only:
+                operations.append('mean')
+            if self.args.median_only:
+                operations.append('median')
+            if self.args.stdev_only:
+                operations.append('stdev')
+            if self.args.len_only:
+                operations.append('len')
+            if self.args.freq_only:
+                operations.append('freq')
+        else:
+            operations = OPERATIONS.keys()
 
-            # Output as CSV
-            if self.args.csv_output:
-                self.print_csv(table, column_ids, stats)
-            # Output all stats
+        # Calculate statistics
+        stats = {}
+        for column_id in column_ids:
+            stats[column_id] = self.calculate_stats(table, column_id, freq_count=self.args.freq_count)
+
+        # Output results
+        if self.args.csv_output:
+            self.print_csv(table, column_ids, stats)
+        else:
+            if len(operations) == 1:
+                for column_id in column_ids:
+                    self.print_one(
+                        table,
+                        column_id,
+                        operations[0],
+                        freq_count=self.args.freq_count
+                    )
             else:
                 self.print_stats(table, column_ids, stats)
 
