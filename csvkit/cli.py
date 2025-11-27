@@ -108,7 +108,7 @@ class CSVKitUtility(object):
         closing files.
         """
         if 'f' not in self.override_flags:
-            self.input_file = self._open_input_file(self.args.input_path)
+            pass
 
         try:
             self.main()
