@@ -110,10 +110,7 @@ class FixedWidthRowParser(object):
         schema_decoder = SchemaDecoder(next(schema_reader))
 
         for i, row in enumerate(schema_reader):
-            try:
-                self.fields.append(schema_decoder(row))
-            except Exception as e:
-                raise ValueError("Error reading schema at line %i: %s" % (i + 2, e))
+            pass
 
     def parse(self, line):
         values = []
