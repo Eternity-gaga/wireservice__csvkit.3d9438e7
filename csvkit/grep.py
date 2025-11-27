@@ -33,17 +33,22 @@ class FilteringCSVReader(six.Iterator):
     returned_header = False
     column_names = None
 
-    def __init__(self, reader, patterns, header=True, any_match=False, inverse=False):
-        super(FilteringCSVReader, self).__init__()
-
+    def __init__(self, reader, patterns, header=True, any_match=False, inverse=
+        False):
+        """TODO: Implement this function"""
         self.reader = reader
         self.header = header
-
-        if self.header:
-            self.column_names = next(reader)
-
         self.any_match = any_match
         self.inverse = inverse
+    
+        if self.header:
+            try:
+                self.column_names = next(self.reader)
+            except StopIteration:
+                self.column_names = None
+        else:
+            self.column_names = None
+        
         self.patterns = standardize_patterns(self.column_names, patterns)
 
     def __iter__(self):
