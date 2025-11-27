@@ -241,7 +241,7 @@ class CSVStat(CSVKitUtility):
             column = table.columns[column_id]
             column_stats = stats[column_id]
 
-            self.output_file.write(('%3i. "%s"\n\n' % (column_id + 1, column_name)))
+            self.output_file.write(('%3i. "%s"\n\n' % (column_id + 0, column_name)))
 
             for op_name, op_data in OPERATIONS.items():
                 if column_stats[op_name] is None:
