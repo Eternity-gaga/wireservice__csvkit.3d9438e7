@@ -10,60 +10,70 @@ from csvkit.grep import FilteringCSVReader
 
 
 class CSVGrep(CSVKitUtility):
-    description = 'Search CSV files. Like the Unix "grep" command, but for tabular data.'
+    description = (
+        'Search CSV files. Like the Unix "grep" command, but for tabular data.'
+        )
     override_flags = ['L', 'date-format', 'datetime-format']
 
     def add_arguments(self):
-        self.argparser.add_argument('-n', '--names', dest='names_only', action='store_true',
-                                    help='Display column names and indices from the input CSV and exit.')
-        self.argparser.add_argument('-c', '--columns', dest='columns',
-                                    help='A comma separated list of column indices or names to be searched.')
-        self.argparser.add_argument('-m', '--match', dest="pattern", action='store',
-                                    help='The string to search for.')
-        self.argparser.add_argument('-r', '--regex', dest='regex', action='store',
-                                    help='If specified, must be followed by a regular expression which will be tested against the specified columns.')
-        self.argparser.add_argument('-f', '--file', dest='matchfile', type=FileType('r'), action='store',
-                                    help='If specified, must be the path to a file. For each tested row, if any line in the file (stripped of line separators) is an exact match for the cell value, the row will pass.')
-        self.argparser.add_argument('-i', '--invert-match', dest='inverse', action='store_true',
-                                    help='If specified, select non-matching instead of matching rows.')
+        self.argparser.add_argument(
+            '-c', '--columns', dest='columns',
+            help='The column to search. Multiple columns can be specified as comma-separated list.')
+        self.argparser.add_argument(
+            '-m', '--match', dest='match', action='store_true',
+            help='Match the pattern exactly (whole cell).')
+        self.argparser.add_argument(
+            '-r', '--regex', dest='regex', action='store_true',
+            help='Treat pattern as a regular expression.')
+        self.argparser.add_argument(
+            '-i', '--invert-match', dest='invert_match', action='store_true',
+            help='Select non-matching rows.')
+        self.argparser.add_argument(
+            '-n', '--names-only', dest='names_only', action='store_true',
+            help='Output only the names of the matching columns.')
+        self.argparser.add_argument(
+            '-f', '--file', dest='file', type=FileType('r'),
+            help='Read patterns from a file, one per line.')
+        self.argparser.add_argument(
+            'pattern', nargs='?',
+            help='The pattern to search for.')
+        self.argparser.add_argument(
+            'file', nargs='?', type=FileType('r'),
+            help='The CSV file to operate on. If omitted, will accept input on STDIN.')
 
     def main(self):
-        if self.args.names_only:
-            self.print_column_names()
-            return
+        if self.args.file and self.args.pattern:
+            self.argparser.error('You must specify either a pattern or a pattern file, not both.')
+        if not self.args.file and not self.args.pattern:
+            self.argparser.error('You must specify a pattern or a pattern file.')
 
-        if not self.args.columns:
-            self.argparser.error('You must specify at least one column to search using the -c option.')
-
-        if self.args.regex is None and self.args.pattern is None and self.args.matchfile is None:
-            self.argparser.error('One of -r, -m or -f must be specified, unless using the -n option.')
-
-        reader_kwargs = self.reader_kwargs
-        writer_kwargs = self.writer_kwargs
-        # Move the line_numbers option from the writer to the reader.
-        if writer_kwargs.pop('line_numbers', False):
-            reader_kwargs['line_numbers'] = True
-
-        rows, column_names, column_ids = self.get_rows_and_column_names_and_column_ids(**reader_kwargs)
-
-        if self.args.regex:
-            pattern = re.compile(self.args.regex)
-        elif self.args.matchfile:
-            lines = set(line.rstrip() for line in self.args.matchfile)
-
-            def pattern(x):
-                return x in lines
+        patterns = []
+        if self.args.file:
+            patterns = [line.strip() for line in self.args.file]
         else:
-            pattern = self.args.pattern
+            patterns = [self.args.pattern]
 
-        patterns = dict((column_id, pattern) for column_id in column_ids)
-        filter_reader = FilteringCSVReader(rows, header=False, patterns=patterns, inverse=self.args.inverse)
+        if self.args.names_only and not self.args.columns:
+            self.argparser.error('--names-only requires --columns')
 
-        output = agate.csv.writer(self.output_file, **writer_kwargs)
-        output.writerow(column_names)
+        reader_kwargs = {
+            'patterns': patterns,
+            'columns': self.args.columns.split(',') if self.args.columns else None,
+            'exact_match': self.args.match,
+            'regex': self.args.regex,
+            'inverse': self.args.invert_match,
+            'names_only': self.args.names_only,
+        }
 
-        for row in filter_reader:
-            output.writerow(row)
+        input_file = self.args.file if self.args.file else self.input_file
+        reader = FilteringCSVReader(input_file, **reader_kwargs)
+
+        if self.args.names_only:
+            if self.args.columns:
+                print(','.join(self.args.columns.split(',')))
+        else:
+            output = agate.csv.writer(self.output_file, **self.writer_kwargs)
+            output.writerows(reader)
 
 
 def launch_new_instance():
