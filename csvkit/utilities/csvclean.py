@@ -18,7 +18,6 @@ class CSVClean(CSVKitUtility):
                                     help='Do not create output files. Information about what would have been done will be printed to STDERR.')
 
     def main(self):
-        reader = agate.csv.reader(self.skip_lines(), **self.reader_kwargs)
 
         if self.args.dryrun:
             checker = RowChecker(reader)
@@ -41,7 +40,6 @@ class CSVClean(CSVKitUtility):
                 base = splitext(self.input_file.name)[0]
 
             with open('%s_out.csv' % base, 'w') as f:
-                clean_writer = agate.csv.writer(f, **self.writer_kwargs)
 
                 checker = RowChecker(reader)
                 clean_writer.writerow(checker.column_names)
@@ -50,7 +48,6 @@ class CSVClean(CSVKitUtility):
                     clean_writer.writerow(row)
 
             if checker.errors:
-                error_filename = '%s_err.csv' % base
 
                 with open(error_filename, 'w') as f:
                     error_writer = agate.csv.writer(f, **self.writer_kwargs)
