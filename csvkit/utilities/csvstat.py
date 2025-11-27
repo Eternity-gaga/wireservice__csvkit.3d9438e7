@@ -214,20 +214,6 @@ class CSVStat(CSVKitUtility):
             with warnings.catch_warnings():
                 warnings.simplefilter('ignore', agate.NullCalculationWarning)
 
-                try:
-                    if getter:
-                        stats[op_name] = getter(table, column_id, **kwargs)
-                    else:
-                        op = op_data['aggregation']
-                        v = table.aggregate(op(column_id))
-
-                        if isinstance(v, Decimal):
-                            v = format_decimal(v)
-
-                        stats[op_name] = v
-                except:
-                    stats[op_name] = None
-
         return stats
 
     def print_stats(self, table, column_ids, stats):
