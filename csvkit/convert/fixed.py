@@ -27,36 +27,23 @@ def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
     :param skip_lines:
         The number of lines to skip from the top of the file.
     """
-    streaming = True if output else False
-
-    if not streaming:
-        output = six.StringIO()
-
-    try:
-        encoding = kwargs['encoding']
-    except KeyError:
-        encoding = None
-
-    if isinstance(skip_lines, int):
-        while skip_lines > 0:
-            f.readline()
-            skip_lines -= 1
+    reader = FixedWidthReader(f, schema)
+    
+    # Skip the specified number of lines
+    for _ in range(skip_lines):
+        next(reader.file)
+    
+    if output is not None:
+        writer = agate.csv.writer(output, **kwargs)
+        for row in reader:
+            writer.writerow(row)
+        return None
     else:
-        raise ValueError('skip_lines argument must be an int')
-
-    writer = agate.csv.writer(output)
-
-    reader = FixedWidthReader(f, schema, encoding=encoding)
-    writer.writerows(reader)
-
-    if not streaming:
-        data = output.getvalue()
-        output.close()
-
-        return data
-
-    # Return empty string when streaming
-    return ''
+        output_lines = []
+        writer = agate.csv.writer(output_lines, **kwargs)
+        for row in reader:
+            writer.writerow(row)
+        return ''.join(output_lines)
 
 
 class FixedWidthReader(six.Iterator):
