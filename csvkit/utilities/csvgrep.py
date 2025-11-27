@@ -52,6 +52,7 @@ class CSVGrep(CSVKitUtility):
             lines = set(line.rstrip() for line in self.args.matchfile)
 
             def pattern(x):
+                """TODO: Implement this function"""
                 return x in lines
         else:
             pattern = self.args.pattern
