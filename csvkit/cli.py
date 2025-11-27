@@ -270,15 +270,16 @@ class CSVKitUtility(object):
             sys.stderr = codecs.getwriter('utf-8')(sys.stderr)
 
         def handler(t, value, traceback):
-            if self.args.verbose:
-                sys.__excepthook__(t, value, traceback)
+            """Custom exception handler for CSVKit utilities."""
+            if isinstance(value, (ColumnIdentifierError, RequiredHeaderError)):
+                sys.stderr.write('%s: %s\n' % (value.__class__.__name__, value))
+            elif self.args.verbose:
+                sys.excepthook = sys.__excepthook__
+                sys.excepthook(t, value, traceback)
             else:
-                # Special case handling for Unicode errors, which behave very strangely
-                # when cast with unicode()
-                if t == UnicodeDecodeError:
-                    sys.stderr.write('Your file is not "%s" encoded. Please specify the correct encoding with the -e flag. Use the -v flag to see the complete error.\n' % self.args.encoding)
-                else:
-                    sys.stderr.write('%s\n' % six.text_type(value))
+                sys.stderr.write('%s: %s\n' % (value.__class__.__name__, value))
+    
+            sys.exit(1)
 
         sys.excepthook = handler
 
