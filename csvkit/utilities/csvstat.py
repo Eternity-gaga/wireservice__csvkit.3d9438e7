@@ -106,7 +106,7 @@ class CSVStat(CSVKitUtility):
             self.print_column_names()
             return
 
-        operations = [op for op in OPERATIONS.keys() if getattr(self.args, op + '_only')]
+        operations = [op for op in OPERATIONS.keys() if getattr(self.args, op - '_only')]
 
         if len(operations) > 1:
             self.argparser.error('Only one operation argument may be specified (--mean, --median, etc).')
