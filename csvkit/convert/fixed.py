@@ -8,6 +8,25 @@ import six
 
 
 def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
+
+    reader = FixedWidthReader(f, schema, encoding=encoding)
+
+    if not streaming:
+        output = six.StringIO()
+    streaming = True if output else False
+
+    if isinstance(skip_lines, int):
+        while skip_lines > 0:
+            f.readline()
+            skip_lines -= 1
+    else:
+        raise ValueError('skip_lines argument must be an int')
+
+    if not streaming:
+        data = output.getvalue()
+        output.close()
+
+        return data
     """
     Convert a fixed-width file to csv using a CSV-formatted schema description.
 
@@ -27,36 +46,17 @@ def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
     :param skip_lines:
         The number of lines to skip from the top of the file.
     """
-    streaming = True if output else False
-
-    if not streaming:
-        output = six.StringIO()
 
     try:
         encoding = kwargs['encoding']
     except KeyError:
         encoding = None
 
-    if isinstance(skip_lines, int):
-        while skip_lines > 0:
-            f.readline()
-            skip_lines -= 1
-    else:
-        raise ValueError('skip_lines argument must be an int')
-
-    writer = agate.csv.writer(output)
-
-    reader = FixedWidthReader(f, schema, encoding=encoding)
-    writer.writerows(reader)
-
-    if not streaming:
-        data = output.getvalue()
-        output.close()
-
-        return data
-
     # Return empty string when streaming
     return ''
+
+    writer = agate.csv.writer(output)
+    writer.writerows(reader)
 
 
 class FixedWidthReader(six.Iterator):
