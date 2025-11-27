@@ -317,27 +317,31 @@ class CSVKitUtility(object):
         return self.input_file
 
     def get_rows_and_column_names_and_column_ids(self, **kwargs):
-        rows = agate.csv.reader(self.skip_lines(), **kwargs)
+        """
+        Returns a tuple of (rows, column_names, column_ids) where:
+        - rows is an iterator of the data rows
+        - column_names is a list of column names (either from header or generated)
+        - column_ids is a list of column indices (0 or 1 based depending on args)
+        """
+        f = self.input_file
+        reader_kwargs = self.reader_kwargs.copy()
+        reader_kwargs.update(kwargs)
 
-        if self.args.no_header_row:
-            # Peek at a row to get the number of columns.
-            row = next(rows)
-            rows = itertools.chain([row], rows)
-            column_names = make_default_headers(len(row))
+        rows = agate.csv.reader(f, **reader_kwargs)
+    
+        if getattr(self.args, 'no_header_row', False):
+            # Peek at first row to determine number of columns
+            first_row = next(rows)
+            column_count = len(first_row)
+            column_names = make_default_headers(column_count)
+            # Put the first row back in the iterator
+            rows = itertools.chain([first_row], rows)
         else:
             column_names = next(rows)
-
+    
         column_offset = self.get_column_offset()
-        if self.args.line_numbers:
-            column_offset -= 1
-
-        column_ids = parse_column_identifiers(
-            self.args.columns,
-            column_names,
-            column_offset,
-            getattr(self.args, 'not_columns', None)
-        )
-
+        column_ids = [i + column_offset for i in range(len(column_names))]
+    
         return rows, column_names, column_ids
 
     def print_column_names(self):
