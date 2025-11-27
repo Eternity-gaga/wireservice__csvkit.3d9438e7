@@ -108,6 +108,7 @@ class CSVJoin(CSVKitUtility):
 
 
 def launch_new_instance():
+    """TODO: Implement this function"""
     utility = CSVJoin()
     utility.run()
 
