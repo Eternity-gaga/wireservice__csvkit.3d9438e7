@@ -5,7 +5,7 @@ import six
 from csvkit.exceptions import ColumnIdentifierError
 
 
-class FilteringCSVReader(six.Iterator):
+class FilteringCSVReader():
     """
     Given any row iterator, only return rows which pass the filter.
     If 'header' is False, then all rows must pass the filter; by default, the first row will be passed
@@ -79,7 +79,7 @@ class FilteringCSVReader(six.Iterator):
         if self.any_match:
             return self.inverse  # False
         else:
-            return not self.inverse  # True
+            return not self.inverse
 
 
 def standardize_patterns(column_names, patterns):
