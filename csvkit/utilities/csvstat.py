@@ -291,31 +291,40 @@ class CSVStat(CSVKitUtility):
         """
         Print data for all statistics as a csv table.
         """
-        writer = agate.csv.writer(self.output_file)
-
-        header = ['column_id', 'column_name'] + [op_name for op_name in OPERATIONS.keys()]
-
-        writer.writerow(header)
+        # Write CSV header
+        headers = ['column_id', 'column_name'] + list(OPERATIONS.keys())
+        self.output_file.write(','.join(headers) + '\n')
 
         for column_id in column_ids:
             column_name = table.column_names[column_id]
             column_stats = stats[column_id]
 
-            output_row = [column_id + 1, column_name]
-
-            for op_name, op_data in OPERATIONS.items():
-                if column_stats[op_name] is None:
-                    output_row.append(None)
-                    continue
-
-                if op_name == 'freq':
-                    value = ', '.join([six.text_type(row[column_name]) for row in column_stats['freq']])
+            # Prepare row values
+            row_values = [str(column_id + 1), '"%s"' % column_name.replace('"', '""')]
+        
+            for op_name in OPERATIONS.keys():
+                value = column_stats[op_name]
+            
+                if value is None:
+                    row_values.append('')
+                elif op_name == 'freq':
+                    # Format frequency as a string of value:count pairs
+                    freq_str = ';'.join([
+                        '%s:%s' % (
+                            str(row[column_name]).replace('"', '""'),
+                            row['Count']
+                        ) for row in value
+                    ])
+                    row_values.append('"%s"' % freq_str)
                 else:
-                    value = column_stats[op_name]
+                    # Quote string values
+                    if isinstance(value, (str, six.text_type)):
+                        row_values.append('"%s"' % value.replace('"', '""'))
+                    else:
+                        row_values.append(str(value))
 
-                output_row.append(value)
-
-            writer.writerow(output_row)
+            # Write the row
+            self.output_file.write(','.join(row_values) + '\n')
 
 
 def get_type(table, column_id, **kwargs):
