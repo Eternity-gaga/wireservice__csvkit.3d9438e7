@@ -206,7 +206,6 @@ class CSVStat(CSVKitUtility):
         """
         Calculate stats for all valid operations.
         """
-        stats = {}
 
         for op_name, op_data in OPERATIONS.items():
             getter = globals().get('get_%s' % op_name, None)
@@ -229,6 +228,7 @@ class CSVStat(CSVKitUtility):
                     stats[op_name] = None
 
         return stats
+        stats = {}
 
     def print_stats(self, table, column_ids, stats):
         """
