@@ -75,7 +75,6 @@ class CSVKitUtility(object):
             self.output_file = output_file
 
         self.reader_kwargs = self._extract_csv_reader_kwargs()
-        self.writer_kwargs = self._extract_csv_writer_kwargs()
 
         self._install_exception_handler()
 
