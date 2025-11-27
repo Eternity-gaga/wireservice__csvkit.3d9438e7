@@ -47,6 +47,7 @@ class CSVFormat(CSVKitUtility):
 
 
 def launch_new_instance():
+    """TODO: Implement this function"""
     utility = CSVFormat()
     utility.run()
 
