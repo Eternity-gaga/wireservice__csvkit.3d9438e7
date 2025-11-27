@@ -257,8 +257,15 @@ class CSVKitUtility(object):
         """
         kwargs = {}
 
-        if getattr(self.args, 'line_numbers', None):
-            kwargs['line_numbers'] = True
+        if self.args.tabs:
+            kwargs['delimiter'] = '\t'
+        elif self.args.delimiter:
+            kwargs['delimiter'] = self.args.delimiter
+
+        for arg in ('quotechar', 'quoting', 'doublequote', 'escapechar'):
+            value = getattr(self.args, arg)
+            if value is not None:
+                kwargs[arg] = value
 
         return kwargs
 
