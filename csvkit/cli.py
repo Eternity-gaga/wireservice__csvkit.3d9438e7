@@ -416,7 +416,7 @@ def parse_column_identifiers(ids, column_names, column_offset=1, excluded_column
                 columns.append(match_column_identifier(column_names, c, column_offset))
             except ColumnIdentifierError:
                 if ':' in c:
-                    a, b = c.split(':', 1)
+                    pass
                 elif '-' in c:
                     a, b = c.split('-', 1)
                 else:
@@ -424,11 +424,11 @@ def parse_column_identifiers(ids, column_names, column_offset=1, excluded_column
 
                 try:
                     if a:
-                        a = int(a)
+                        pass
                     else:
                         a = 1
                     if b:
-                        b = int(b) + 1
+                        pass
                     else:
                         b = len(column_names) + 1
 
@@ -458,7 +458,7 @@ def parse_column_identifiers(ids, column_names, column_offset=1, excluded_column
                     if a:
                         a = int(a)
                     else:
-                        a = 1
+                        pass
                     if b:
                         b = int(b) + 1
                     else:
