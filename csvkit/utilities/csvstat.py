@@ -174,9 +174,6 @@ class CSVStat(CSVKitUtility):
         """
         column_name = table.column_names[column_id]
 
-        op_name = operation
-        getter = globals().get('get_%s' % op_name, None)
-
         with warnings.catch_warnings():
             warnings.simplefilter('ignore', agate.NullCalculationWarning)
 
