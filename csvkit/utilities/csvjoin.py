@@ -10,22 +10,6 @@ class CSVJoin(CSVKitUtility):
     epilog = 'Note that the join operation requires reading all files into memory. Don\'t try this on very large files.'
     override_flags = ['f']
 
-    def add_arguments(self):
-        self.argparser.add_argument(metavar="FILE", nargs='*', dest='input_paths', default=['-'],
-                                    help='The CSV files to operate on. If only one is specified, it will be copied to STDOUT.')
-        self.argparser.add_argument('-c', '--columns', dest='columns',
-                                    help='The column name(s) on which to join. Should be either one name (or index) or a comma-separated list with one name (or index) for each file, in the same order that the files were specified. May also be left unspecified, in which case the two files will be joined sequentially without performing any matching.')
-        self.argparser.add_argument('--outer', dest='outer_join', action='store_true',
-                                    help='Perform a full outer join, rather than the default inner join.')
-        self.argparser.add_argument('--left', dest='left_join', action='store_true',
-                                    help='Perform a left outer join, rather than the default inner join. If more than two files are provided this will be executed as a sequence of left outer joins, starting at the left.')
-        self.argparser.add_argument('--right', dest='right_join', action='store_true',
-                                    help='Perform a right outer join, rather than the default inner join. If more than two files are provided this will be executed as a sequence of right outer joins, starting at the right.')
-        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
-                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
-        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
-                                    help='Disable type inference when parsing CSV input.')
-
     def main(self):
         self.input_files = []
 
@@ -99,6 +83,22 @@ class CSVJoin(CSVKitUtility):
                 jointab = agate.Table.join(jointab, table, full_outer=True)
 
         jointab.to_csv(self.output_file, **self.writer_kwargs)
+
+    def add_arguments(self):
+        self.argparser.add_argument(metavar="FILE", nargs='*', dest='input_paths', default=['-'],
+                                    help='The CSV files to operate on. If only one is specified, it will be copied to STDOUT.')
+        self.argparser.add_argument('-c', '--columns', dest='columns',
+                                    help='The column name(s) on which to join. Should be either one name (or index) or a comma-separated list with one name (or index) for each file, in the same order that the files were specified. May also be left unspecified, in which case the two files will be joined sequentially without performing any matching.')
+        self.argparser.add_argument('--outer', dest='outer_join', action='store_true',
+                                    help='Perform a full outer join, rather than the default inner join.')
+        self.argparser.add_argument('--left', dest='left_join', action='store_true',
+                                    help='Perform a left outer join, rather than the default inner join. If more than two files are provided this will be executed as a sequence of left outer joins, starting at the left.')
+        self.argparser.add_argument('--right', dest='right_join', action='store_true',
+                                    help='Perform a right outer join, rather than the default inner join. If more than two files are provided this will be executed as a sequence of right outer joins, starting at the right.')
+        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
+                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
+        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
+                                    help='Disable type inference when parsing CSV input.')
 
     def _parse_join_column_names(self, join_string):
         """
