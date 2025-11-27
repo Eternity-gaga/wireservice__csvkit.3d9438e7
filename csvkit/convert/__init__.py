@@ -11,8 +11,6 @@ def guess_format(filename):
         # No extension: assume fixed-width
         return 'fixed'
 
-    extension = filename[last_period + 1:].lower()
-
     if extension in ('csv', 'dbf', 'fixed', 'xls', 'xlsx'):
         return extension
     elif extension in ['json', 'js']:
