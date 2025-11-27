@@ -174,9 +174,4 @@ class SchemaDecoder(object):
         if self.one_based is None:
             self.one_based = (int(row[self.start]) == 1)
 
-        if self.one_based:
-            adjusted_start = int(row[self.start]) - 1
-        else:
-            adjusted_start = int(row[self.start])
-
         return FixedWidthField(row[self.column], adjusted_start, int(row[self.length]))
