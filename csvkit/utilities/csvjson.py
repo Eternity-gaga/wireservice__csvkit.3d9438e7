@@ -21,24 +21,6 @@ class CSVJSON(CSVKitUtility):
     override_flags = ['H']
     buffers_input = True
 
-    def add_arguments(self):
-        self.argparser.add_argument('-i', '--indent', dest='indent', type=int, default=None,
-                                    help='Indent the output JSON this many spaces. Disabled by default.')
-        self.argparser.add_argument('-k', '--key', dest='key', type=str, default=None,
-                                    help='Output JSON as an array of objects keyed by a given column, KEY, rather than as a list. All values in the column must be unique. If --lat and --lon are also specified, this column will be used as GeoJSON Feature ID.')
-        self.argparser.add_argument('--lat', dest='lat', type=str, default=None,
-                                    help='A column index or name containing a latitude. Output will be GeoJSON instead of JSON. Only valid if --lon is also specified.')
-        self.argparser.add_argument('--lon', dest='lon', type=str, default=None,
-                                    help='A column index or name containing a longitude. Output will be GeoJSON instead of JSON. Only valid if --lat is also specified.')
-        self.argparser.add_argument('--crs', dest='crs', type=str, default=None,
-                                    help='A coordinate reference system string to be included with GeoJSON output. Only valid if --lat and --lon are also specified.')
-        self.argparser.add_argument('--stream', dest='streamOutput', action='store_true',
-                                    help='Output JSON as a stream of newline-separated objects, rather than an as an array.')
-        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
-                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
-        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
-                                    help='Disable type inference (and --locale, --date-format, --datetime-format) when parsing CSV input.')
-
     def main(self):
         # We need to do this dance here, because we aren't writing through agate.
         if six.PY2:
@@ -60,9 +42,12 @@ class CSVJSON(CSVKitUtility):
             raise TypeError('%s is not JSON serializable' % repr(obj))
 
         def dump_json(data, newline=False):
-            json.dump(data, stream, default=default, **json_kwargs)
+            """TODO: Implement this function"""
+            json_string = json.dumps(data, default=default, **json_kwargs)
             if newline:
-                stream.write("\n")
+                json_string += '\n'
+            stream.write(json_string)
+            stream.flush()
 
         """
         Convert CSV to JSON.
@@ -187,6 +172,24 @@ class CSVJSON(CSVKitUtility):
                 newline=self.args.streamOutput,
                 indent=self.args.indent
             )
+
+    def add_arguments(self):
+        self.argparser.add_argument('-i', '--indent', dest='indent', type=int, default=None,
+                                    help='Indent the output JSON this many spaces. Disabled by default.')
+        self.argparser.add_argument('-k', '--key', dest='key', type=str, default=None,
+                                    help='Output JSON as an array of objects keyed by a given column, KEY, rather than as a list. All values in the column must be unique. If --lat and --lon are also specified, this column will be used as GeoJSON Feature ID.')
+        self.argparser.add_argument('--lat', dest='lat', type=str, default=None,
+                                    help='A column index or name containing a latitude. Output will be GeoJSON instead of JSON. Only valid if --lon is also specified.')
+        self.argparser.add_argument('--lon', dest='lon', type=str, default=None,
+                                    help='A column index or name containing a longitude. Output will be GeoJSON instead of JSON. Only valid if --lat is also specified.')
+        self.argparser.add_argument('--crs', dest='crs', type=str, default=None,
+                                    help='A coordinate reference system string to be included with GeoJSON output. Only valid if --lat and --lon are also specified.')
+        self.argparser.add_argument('--stream', dest='streamOutput', action='store_true',
+                                    help='Output JSON as a stream of newline-separated objects, rather than an as an array.')
+        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
+                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
+        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
+                                    help='Disable type inference (and --locale, --date-format, --datetime-format) when parsing CSV input.')
 
 
 def launch_new_instance():

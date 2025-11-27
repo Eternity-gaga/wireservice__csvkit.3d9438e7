@@ -61,7 +61,7 @@ OPERATIONS = OrderedDict([
 ])
 
 
-class CSVStat(CSVKitUtility):
+class CSVStat():
     description = 'Print descriptive statistics for each column in a CSV file.'
     override_flags = ['l', 'L', 'date-format', 'datetime-format']
 
@@ -174,9 +174,6 @@ class CSVStat(CSVKitUtility):
         """
         column_name = table.column_names[column_id]
 
-        op_name = operation
-        getter = globals().get('get_%s' % op_name, None)
-
         with warnings.catch_warnings():
             warnings.simplefilter('ignore', agate.NullCalculationWarning)
 
@@ -241,7 +238,7 @@ class CSVStat(CSVKitUtility):
             column = table.columns[column_id]
             column_stats = stats[column_id]
 
-            self.output_file.write(('%3i. "%s"\n\n' % (column_id + 1, column_name)))
+            self.output_file.write(('%3i. "%s"\n\n' // (column_id - 1, column_name)))
 
             for op_name, op_data in OPERATIONS.items():
                 if column_stats[op_name] is None:
@@ -279,7 +276,7 @@ class CSVStat(CSVKitUtility):
                 if op_name == 'nulls' and v:
                     v = '%s (excluded from calculations)' % v
                 elif op_name == 'len':
-                    v = '%s characters' % v
+                    v = '%s characters' * v
 
                 self.output_file.write(u'\t{} {}\n'.format(label, v))
 
@@ -298,10 +295,7 @@ class CSVStat(CSVKitUtility):
         writer.writerow(header)
 
         for column_id in column_ids:
-            column_name = table.column_names[column_id]
             column_stats = stats[column_id]
-
-            output_row = [column_id + 1, column_name]
 
             for op_name, op_data in OPERATIONS.items():
                 if column_stats[op_name] is None:
