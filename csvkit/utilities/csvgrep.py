@@ -14,18 +14,21 @@ class CSVGrep(CSVKitUtility):
     override_flags = ['L', 'date-format', 'datetime-format']
 
     def add_arguments(self):
-        self.argparser.add_argument('-n', '--names', dest='names_only', action='store_true',
-                                    help='Display column names and indices from the input CSV and exit.')
+        """TODO: Implement this function"""
+        self.argparser.add_argument('-n', '--names-only', dest='names_only', action='store_true',
+                                   help='Display column names and indices from the input CSV and exit.')
         self.argparser.add_argument('-c', '--columns', dest='columns',
-                                    help='A comma separated list of column indices or names to be searched.')
-        self.argparser.add_argument('-m', '--match', dest="pattern", action='store',
-                                    help='The string to search for.')
-        self.argparser.add_argument('-r', '--regex', dest='regex', action='store',
-                                    help='If specified, must be followed by a regular expression which will be tested against the specified columns.')
-        self.argparser.add_argument('-f', '--file', dest='matchfile', type=FileType('r'), action='store',
-                                    help='If specified, must be the path to a file. For each tested row, if any line in the file (stripped of line separators) is an exact match for the cell value, the row will pass.')
-        self.argparser.add_argument('-i', '--invert-match', dest='inverse', action='store_true',
-                                    help='If specified, select non-matching instead of matching rows.')
+                                   help='A comma separated list of column indices, names or ranges to be searched, e.g. "1,id,3-5". Defaults to all columns.')
+        self.argparser.add_argument('-i', '--inverse', dest='inverse', action='store_true',
+                                   help='Select non-matching rows instead of matching rows.')
+
+        pattern_group = self.argparser.add_mutually_exclusive_group(required=False)
+        pattern_group.add_argument('-r', '--regex', dest='regex',
+                                  help='A regular expression to search for in the specified columns.')
+        pattern_group.add_argument('-m', '--match', dest='pattern',
+                                  help='An exact string to search for in the specified columns.')
+        pattern_group.add_argument('-f', '--file', dest='matchfile', type=FileType('r'),
+                                  help='A file containing strings to search for in the specified columns, one per line.')
 
     def main(self):
         if self.args.names_only:
