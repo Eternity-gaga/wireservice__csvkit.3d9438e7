@@ -27,7 +27,6 @@ class CSVJoin(CSVKitUtility):
                                     help='Disable type inference when parsing CSV input.')
 
     def main(self):
-        self.input_files = []
 
         for path in self.args.input_paths:
             self.input_files.append(self._open_input_file(path))
@@ -51,7 +50,6 @@ class CSVJoin(CSVKitUtility):
             self.argparser.error('It is not valid to specify both a left and a right join.')
 
         tables = []
-        sniff_limit = self.args.sniff_limit
         column_types = self.get_column_types()
 
         for f in self.input_files:
@@ -63,8 +61,6 @@ class CSVJoin(CSVKitUtility):
                 **self.reader_kwargs
             ))
             f.close()
-
-        join_column_ids = []
 
         if self.args.columns:
             for i, table in enumerate(tables):
@@ -79,8 +75,6 @@ class CSVJoin(CSVKitUtility):
         elif self.args.right_join:
             # Right outer join
             jointab = tables[-1]
-
-            remaining_tables = tables[:-1]
             remaining_tables.reverse()
 
             for i, table in enumerate(remaining_tables):
