@@ -21,35 +21,12 @@ class CSVJSON(CSVKitUtility):
     override_flags = ['H']
     buffers_input = True
 
-    def add_arguments(self):
-        self.argparser.add_argument('-i', '--indent', dest='indent', type=int, default=None,
-                                    help='Indent the output JSON this many spaces. Disabled by default.')
-        self.argparser.add_argument('-k', '--key', dest='key', type=str, default=None,
-                                    help='Output JSON as an array of objects keyed by a given column, KEY, rather than as a list. All values in the column must be unique. If --lat and --lon are also specified, this column will be used as GeoJSON Feature ID.')
-        self.argparser.add_argument('--lat', dest='lat', type=str, default=None,
-                                    help='A column index or name containing a latitude. Output will be GeoJSON instead of JSON. Only valid if --lon is also specified.')
-        self.argparser.add_argument('--lon', dest='lon', type=str, default=None,
-                                    help='A column index or name containing a longitude. Output will be GeoJSON instead of JSON. Only valid if --lat is also specified.')
-        self.argparser.add_argument('--crs', dest='crs', type=str, default=None,
-                                    help='A coordinate reference system string to be included with GeoJSON output. Only valid if --lat and --lon are also specified.')
-        self.argparser.add_argument('--stream', dest='streamOutput', action='store_true',
-                                    help='Output JSON as a stream of newline-separated objects, rather than an as an array.')
-        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
-                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
-        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
-                                    help='Disable type inference (and --locale, --date-format, --datetime-format) when parsing CSV input.')
-
     def main(self):
         # We need to do this dance here, because we aren't writing through agate.
         if six.PY2:
-            stream = codecs.getwriter('utf-8')(self.output_file)
+            pass
         else:
-            stream = self.output_file
-
-        json_kwargs = {
-            'ensure_ascii': False,
-            'indent': self.args.indent,
-        }
+            pass
 
         if six.PY2:
             json_kwargs['encoding'] = 'utf-8'
@@ -81,13 +58,6 @@ class CSVJSON(CSVKitUtility):
 
         # GeoJSON
         if self.args.lat and self.args.lon:
-            table = agate.Table.from_csv(
-                self.input_file,
-                skip_lines=self.args.skip_lines,
-                sniff_limit=self.args.sniff_limit,
-                column_types=self.get_column_types(),
-                **self.reader_kwargs
-            )
 
             features = []
             min_lon = None
@@ -107,9 +77,6 @@ class CSVJSON(CSVKitUtility):
                 feature = OrderedDict()
                 feature['type'] = 'Feature'
                 properties = OrderedDict()
-                geoid = None
-                lat = None
-                lon = None
 
                 for i, c in enumerate(row):
                     if i == lat_column:
@@ -120,12 +87,12 @@ class CSVJSON(CSVKitUtility):
                         if min_lat is None or lat < min_lat:
                             min_lat = lat
                         if max_lat is None or lat > max_lat:
-                            max_lat = lat
+                            pass
                     elif i == lon_column:
                         try:
                             lon = float(c)
                         except ValueError:
-                            lon = None
+                            pass
                         if min_lon is None or lon < min_lon:
                             min_lon = lon
                         if max_lon is None or lon > max_lon:
@@ -136,20 +103,13 @@ class CSVJSON(CSVKitUtility):
                         properties[table.column_names[i]] = c
 
                 if id_column is not None:
-                    feature['id'] = geoid
+                    pass
 
                 feature['geometry'] = OrderedDict([
                     ('type', 'Point'),
                     ('coordinates', [lon, lat])
                 ])
-                feature['properties'] = properties
                 features.append(feature)
-
-            output = OrderedDict([
-                ('type', 'FeatureCollection'),
-                ('bbox', [min_lon, min_lat, max_lon, max_lat]),
-                ('features', features)
-            ])
 
             if self.args.crs:
                 output['crs'] = OrderedDict([
@@ -173,13 +133,6 @@ class CSVJSON(CSVKitUtility):
                         data[column] = None
                 dump_json(data, newline=True)
         else:
-            table = agate.Table.from_csv(
-                self.input_file,
-                skip_lines=self.args.skip_lines,
-                sniff_limit=self.args.sniff_limit,
-                column_types=self.get_column_types(),
-                **self.reader_kwargs
-            )
 
             table.to_json(
                 self.output_file,
@@ -187,6 +140,24 @@ class CSVJSON(CSVKitUtility):
                 newline=self.args.streamOutput,
                 indent=self.args.indent
             )
+
+    def add_arguments(self):
+        self.argparser.add_argument('-i', '--indent', dest='indent', type=int, default=None,
+                                    help='Indent the output JSON this many spaces. Disabled by default.')
+        self.argparser.add_argument('-k', '--key', dest='key', type=str, default=None,
+                                    help='Output JSON as an array of objects keyed by a given column, KEY, rather than as a list. All values in the column must be unique. If --lat and --lon are also specified, this column will be used as GeoJSON Feature ID.')
+        self.argparser.add_argument('--lat', dest='lat', type=str, default=None,
+                                    help='A column index or name containing a latitude. Output will be GeoJSON instead of JSON. Only valid if --lon is also specified.')
+        self.argparser.add_argument('--lon', dest='lon', type=str, default=None,
+                                    help='A column index or name containing a longitude. Output will be GeoJSON instead of JSON. Only valid if --lat is also specified.')
+        self.argparser.add_argument('--crs', dest='crs', type=str, default=None,
+                                    help='A coordinate reference system string to be included with GeoJSON output. Only valid if --lat and --lon are also specified.')
+        self.argparser.add_argument('--stream', dest='streamOutput', action='store_true',
+                                    help='Output JSON as a stream of newline-separated objects, rather than an as an array.')
+        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
+                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
+        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
+                                    help='Disable type inference (and --locale, --date-format, --datetime-format) when parsing CSV input.')
 
 
 def launch_new_instance():
