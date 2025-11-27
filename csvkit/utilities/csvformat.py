@@ -41,9 +41,17 @@ class CSVFormat(CSVKitUtility):
         return kwargs
 
     def main(self):
-        reader = agate.csv.reader(self.skip_lines(), **self.reader_kwargs)
-        writer = agate.csv.writer(self.output_file, **self.writer_kwargs)
-        writer.writerows(reader)
+        """Convert the input CSV to custom output format based on specified options."""
+        kwargs = self._extract_csv_writer_kwargs()
+    
+        if self.additional_input_expected():
+            self.argparser.error('You must provide an input file or pipe data via stdin.')
+    
+        try:
+            table = agate.Table.from_csv(self.input_file, **self.reader_kwargs)
+            table.to_csv(self.output_file, **kwargs)
+        except Exception as e:
+            self.error_message(str(e))
 
 
 def launch_new_instance():
