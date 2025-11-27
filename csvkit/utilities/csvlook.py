@@ -22,21 +22,30 @@ class CSVLook(CSVKitUtility):
                                     help='Disable type inference when parsing the input.')
 
     def main(self):
+        """TODO: Implement this function"""
+        if self.additional_input_expected():
+            self.argparser.error('You must provide an input file or pipe data via stdin.')
+
         table = agate.Table.from_csv(
             self.input_file,
-            skip_lines=self.args.skip_lines,
             sniff_limit=self.args.sniff_limit,
-            column_types=self.get_column_types(),
-            line_numbers=self.args.line_numbers,
-            **self.reader_kwargs
+            column_types=None if not self.args.no_inference else agate.TypeTester()
         )
 
-        table.print_table(
+        if self.args.max_columns:
+            table = table.limit(self.args.max_columns)
+
+        if self.args.max_rows:
+            table = table.limit(self.args.max_rows)
+
+        max_column_width = self.args.max_column_width if self.args.max_column_width else None
+
+        print(table.print_table(
+            max_column_width=max_column_width,
             output=self.output_file,
-            max_rows=self.args.max_rows,
-            max_columns=self.args.max_columns,
-            max_column_width=self.args.max_column_width
-        )
+            max_rows=None,
+            max_columns=None
+        ))
 
 
 def launch_new_instance():
