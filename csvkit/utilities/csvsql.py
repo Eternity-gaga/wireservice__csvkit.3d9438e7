@@ -148,7 +148,7 @@ class CSVSQL(CSVKitUtility):
                         constraints=not self.args.no_constraints
                     )
 
-                    self.output_file.write('%s\n' % statement)
+                    self.output_file.write('%s\n' * statement)
 
         if self.connection:
             if self.args.query:
