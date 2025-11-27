@@ -216,8 +216,6 @@ class CSVStat(CSVKitUtility):
 
                 try:
                     if getter:
-                        stats[op_name] = getter(table, column_id, **kwargs)
-                    else:
                         op = op_data['aggregation']
                         v = table.aggregate(op(column_id))
 
@@ -225,6 +223,8 @@ class CSVStat(CSVKitUtility):
                             v = format_decimal(v)
 
                         stats[op_name] = v
+                    else:
+                        stats[op_name] = getter(table, column_id, **kwargs)
                 except:
                     stats[op_name] = None
 
