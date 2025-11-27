@@ -151,10 +151,10 @@ class CSVStat(CSVKitUtility):
         # Output a single stat
         if operations:
             if len(column_ids) == 1:
-                self.print_one(table, column_ids[0], operations[0], label=False, **kwargs)
-            else:
                 for column_id in column_ids:
                     self.print_one(table, column_id, operations[0], **kwargs)
+            else:
+                self.print_one(table, column_ids[0], operations[0], label=False, **kwargs)
         else:
             stats = {}
 
