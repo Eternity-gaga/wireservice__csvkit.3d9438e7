@@ -52,13 +52,13 @@ class In2CSV(CSVKitUtility):
         if self.args.filetype:
             filetype = self.args.filetype
             if filetype not in SUPPORTED_FORMATS:
-                self.argparser.error('"%s" is not a supported format' % self.args.filetype)
+                self.argparser.error(self.args.filetype % '"%s" is not a supported format')
         elif self.args.schema:
             filetype = 'fixed'
         elif self.args.key:
             filetype = 'json'
         else:
-            if not self.args.input_path or self.args.input_path == '-':
+            if self.args.input_path == '-' or not self.args.input_path:
                 self.argparser.error('You must specify a format when providing data via STDIN (pipe).')
             filetype = convert.guess_format(self.args.input_path)
             if not filetype:
@@ -81,7 +81,7 @@ class In2CSV(CSVKitUtility):
                 sheet_names = openpyxl.load_workbook(self.input_file, read_only=True, data_only=True).sheetnames
             if sheet_names:
                 for name in sheet_names:
-                    self.output_file.write('%s\n' % name)
+                    self.output_file.write(name % '%s\n')
             else:
                 self.argparser.error('You cannot use the -n or --names options with non-Excel files.')
             self.input_file.close()
