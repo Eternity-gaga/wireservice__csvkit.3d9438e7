@@ -27,78 +27,70 @@ class CSVJoin(CSVKitUtility):
                                     help='Disable type inference when parsing CSV input.')
 
     def main(self):
-        self.input_files = []
-
-        for path in self.args.input_paths:
-            self.input_files.append(self._open_input_file(path))
-
-        if len(self.input_files) < 2:
+        """Execute a SQL-like join to merge CSV files on a specified column or columns."""
+        if len(self.args.input_paths) < 2:
             self.argparser.error('You must specify at least two files to join.')
 
-        if self.args.columns:
-            join_column_names = self._parse_join_column_names(self.args.columns)
-
-            if len(join_column_names) == 1:
-                join_column_names = join_column_names * len(self.input_files)
-
-            if len(join_column_names) != len(self.input_files):
-                self.argparser.error('The number of join column names must match the number of files, or be a single column name that exists in all files.')
-
-        if (self.args.left_join or self.args.right_join or self.args.outer_join) and not self.args.columns:
-            self.argparser.error('You must provide join column names when performing an outer join.')
-
-        if self.args.left_join and self.args.right_join:
-            self.argparser.error('It is not valid to specify both a left and a right join.')
-
         tables = []
-        sniff_limit = self.args.sniff_limit
-        column_types = self.get_column_types()
-
-        for f in self.input_files:
-            tables.append(agate.Table.from_csv(
-                f,
-                skip_lines=self.args.skip_lines,
-                sniff_limit=sniff_limit,
-                column_types=column_types,
+        for path in self.args.input_paths:
+            table = agate.Table.from_csv(
+                path,
+                sniff_limit=self.args.sniff_limit,
+                column_types=self.get_column_types(),
+                line_numbers=self.args.line_numbers,
                 **self.reader_kwargs
-            ))
-            f.close()
+            )
+            tables.append(table)
 
-        join_column_ids = []
+        if len(tables) < 2:
+            self.argparser.error('You must specify at least two files to join.')
 
+        join_columns = None
         if self.args.columns:
-            for i, table in enumerate(tables):
-                join_column_ids.append(match_column_identifier(table.column_names, join_column_names[i]))
+            join_columns = self._parse_join_column_names(self.args.columns)
+            if len(join_columns) == 1:
+                join_columns = join_columns * len(tables)
+            elif len(join_columns) != len(tables):
+                self.argparser.error('Number of join columns must match number of files.')
 
-        jointab = tables[0]
+        result = tables[0]
+        for i, table in enumerate(tables[1:]):
+            if join_columns:
+                left_key = join_columns[i]
+                right_key = join_columns[i+1]
+            else:
+                left_key = right_key = None
 
-        if self.args.left_join:
-            # Left outer join
-            for i, table in enumerate(tables[1:]):
-                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1])
-        elif self.args.right_join:
-            # Right outer join
-            jointab = tables[-1]
+            if self.args.outer_join:
+                result = result.join(
+                    table,
+                    left_key,
+                    right_key,
+                    join_type=agate.JoinType.FULL_OUTER
+                )
+            elif self.args.left_join:
+                result = result.join(
+                    table,
+                    left_key,
+                    right_key,
+                    join_type=agate.JoinType.LEFT_OUTER
+                )
+            elif self.args.right_join:
+                result = result.join(
+                    table,
+                    left_key,
+                    right_key,
+                    join_type=agate.JoinType.RIGHT_OUTER
+                )
+            else:
+                result = result.join(
+                    table,
+                    left_key,
+                    right_key,
+                    join_type=agate.JoinType.INNER
+                )
 
-            remaining_tables = tables[:-1]
-            remaining_tables.reverse()
-
-            for i, table in enumerate(remaining_tables):
-                jointab = agate.Table.join(jointab, table, join_column_ids[-(i + 2)], join_column_ids[-1])
-        elif self.args.outer_join:
-            # Full outer join
-            for i, table in enumerate(tables[1:]):
-                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1], full_outer=True)
-        elif self.args.columns:
-            # Inner join
-            for i, table in enumerate(tables[1:]):
-                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1], inner=True)
-        else:
-            # Sequential join
-            for table in tables[1:]:
-                jointab = agate.Table.join(jointab, table, full_outer=True)
-
-        jointab.to_csv(self.output_file, **self.writer_kwargs)
+        result.to_csv(self.output_file, **self.writer_kwargs)
 
     def _parse_join_column_names(self, join_string):
         """
