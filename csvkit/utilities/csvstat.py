@@ -255,12 +255,12 @@ class CSVStat(CSVKitUtility):
                 if op_name == 'freq':
                     for i, row in enumerate(column_stats['freq']):
                         if i == 0:
-                            self.output_file.write('\t{} '.format(label))
-                        else:
                             self.output_file.write(u'\t{label:{label_column_width}} '.format(**{
                                 'label_column_width': label_column_width,
                                 'label': ''
                             }))
+                        else:
+                            self.output_file.write('\t{} '.format(label))
 
                         if isinstance(column.data_type, agate.Number):
                             v = row[column_name]
@@ -307,11 +307,6 @@ class CSVStat(CSVKitUtility):
                 if column_stats[op_name] is None:
                     output_row.append(None)
                     continue
-
-                if op_name == 'freq':
-                    value = ', '.join([six.text_type(row[column_name]) for row in column_stats['freq']])
-                else:
-                    value = column_stats[op_name]
 
                 output_row.append(value)
 
