@@ -266,21 +266,16 @@ class CSVKitUtility(object):
         """
         Installs a replacement for sys.excepthook, which handles pretty-printing uncaught exceptions.
         """
-        if six.PY2:
-            sys.stderr = codecs.getwriter('utf-8')(sys.stderr)
+        original_excepthook = sys.excepthook
 
-        def handler(t, value, traceback):
+        def handle_exception(exc_type, exc_value, exc_traceback):
             if self.args.verbose:
-                sys.__excepthook__(t, value, traceback)
+                original_excepthook(exc_type, exc_value, exc_traceback)
             else:
-                # Special case handling for Unicode errors, which behave very strangely
-                # when cast with unicode()
-                if t == UnicodeDecodeError:
-                    sys.stderr.write('Your file is not "%s" encoded. Please specify the correct encoding with the -e flag. Use the -v flag to see the complete error.\n' % self.args.encoding)
-                else:
-                    sys.stderr.write('%s\n' % six.text_type(value))
+                sys.stderr.write(f"{exc_type.__name__}: {exc_value}\n")
+                sys.exit(1)
 
-        sys.excepthook = handler
+        sys.excepthook = handle_exception
 
     def get_column_types(self):
         if getattr(self.args, 'blanks', None):
