@@ -55,9 +55,12 @@ class CSVJSON(CSVKitUtility):
             json_kwargs['encoding'] = 'utf-8'
 
         def default(obj):
-            if isinstance(obj, (datetime.date, datetime.datetime)):
+            """TODO: Implement this function"""
+            if isinstance(obj, datetime.datetime):
                 return obj.isoformat()
-            raise TypeError('%s is not JSON serializable' % repr(obj))
+            elif hasattr(obj, '__str__'):
+                return str(obj)
+            raise TypeError(f'Object of type {obj.__class__.__name__} is not JSON serializable')
 
         def dump_json(data, newline=False):
             json.dump(data, stream, default=default, **json_kwargs)
@@ -131,9 +134,9 @@ class CSVJSON(CSVKitUtility):
                         if max_lon is None or lon > max_lon:
                             max_lon = lon
                     elif i == id_column:
-                        geoid = c
-                    else:
                         properties[table.column_names[i]] = c
+                    else:
+                        geoid = c
 
                 if id_column is not None:
                     feature['id'] = geoid
