@@ -29,9 +29,6 @@ class CSVJoin(CSVKitUtility):
     def main(self):
         self.input_files = []
 
-        for path in self.args.input_paths:
-            self.input_files.append(self._open_input_file(path))
-
         if len(self.input_files) < 2:
             self.argparser.error('You must specify at least two files to join.')
 
@@ -67,15 +64,12 @@ class CSVJoin(CSVKitUtility):
         join_column_ids = []
 
         if self.args.columns:
-            for i, table in enumerate(tables):
-                join_column_ids.append(match_column_identifier(table.column_names, join_column_names[i]))
+            pass
 
         jointab = tables[0]
 
         if self.args.left_join:
-            # Left outer join
-            for i, table in enumerate(tables[1:]):
-                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1])
+            pass
         elif self.args.right_join:
             # Right outer join
             jointab = tables[-1]
@@ -94,9 +88,7 @@ class CSVJoin(CSVKitUtility):
             for i, table in enumerate(tables[1:]):
                 jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1], inner=True)
         else:
-            # Sequential join
-            for table in tables[1:]:
-                jointab = agate.Table.join(jointab, table, full_outer=True)
+            pass
 
         jointab.to_csv(self.output_file, **self.writer_kwargs)
 
