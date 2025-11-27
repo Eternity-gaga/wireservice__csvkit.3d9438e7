@@ -173,34 +173,64 @@ class CSVStat(CSVKitUtility):
         Print data for a single statistic.
         """
         column_name = table.column_names[column_id]
-
-        op_name = operation
-        getter = globals().get('get_%s' % op_name, None)
-
-        with warnings.catch_warnings():
-            warnings.simplefilter('ignore', agate.NullCalculationWarning)
-
-            try:
-                if getter:
-                    stat = getter(table, column_id, **kwargs)
-                else:
-                    op = OPERATIONS[op_name]['aggregation']
-                    stat = table.aggregate(op(column_id))
-
-                    if isinstance(stat, Decimal):
-                        stat = format_decimal(stat)
-            except:
-                stat = None
-
-        # Formatting
-        if op_name == 'freq':
-            stat = ', '.join([(u'"%s": %s' % (six.text_type(row[column_name]), row['Count'])) for row in stat])
-            stat = u'{ %s }' % stat
-
-        if label:
-            self.output_file.write(u'%3i. %s: %s\n' % (column_id + 1, column_name, stat))
+        column = table.columns[column_id]
+    
+        # Get the value for the operation
+        if operation == 'type':
+            value = get_type(table, column_id, **kwargs)
+        elif operation == 'unique':
+            value = get_unique(table, column_id, **kwargs)
+        elif operation == 'freq':
+            value = get_freq(table, column_id, **kwargs)
         else:
-            self.output_file.write(u'%s\n' % stat)
+            op = OPERATIONS[operation]['aggregation']
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter('ignore', agate.NullCalculationWarning)
+                    value = table.aggregate(op(column_id))
+                    if isinstance(value, Decimal):
+                        value = format_decimal(value)
+            except:
+                value = None
+
+        # Handle frequency case separately
+        if operation == 'freq':
+            if label:
+                self.output_file.write('%3i. "%s"\n\n' % (column_id + 1, column_name))
+            
+            for i, row in enumerate(value):
+                if label:
+                    if i == 0:
+                        self.output_file.write('\t%s ' % OPERATIONS[operation]['label'])
+                    else:
+                        self.output_file.write('\t%s ' % (' ' * len(OPERATIONS[operation]['label'])))
+            
+                if isinstance(column.data_type, agate.Number):
+                    v = row[column_name]
+                    if isinstance(v, Decimal):
+                        v = format_decimal(v)
+                else:
+                    v = six.text_type(row[column_name])
+            
+                self.output_file.write('%s (%sx)\n' % (v, row['Count']))
+        else:
+            if value is None:
+                return
+            
+            if label:
+                if operation == 'nulls' and value:
+                    value = '%s (excluded from calculations)' % value
+                elif operation == 'len':
+                    value = '%s characters' % value
+                
+                self.output_file.write('%3i. "%s"\n\n\t%s %s\n' % (
+                    column_id + 1,
+                    column_name,
+                    OPERATIONS[operation]['label'],
+                    value
+                ))
+            else:
+                self.output_file.write('%s\n' % value)
 
     def calculate_stats(self, table, column_id, **kwargs):
         """
@@ -279,13 +309,13 @@ class CSVStat(CSVKitUtility):
                 if op_name == 'nulls' and v:
                     v = '%s (excluded from calculations)' % v
                 elif op_name == 'len':
-                    v = '%s characters' % v
+                    v = v % '%s characters'
 
                 self.output_file.write(u'\t{} {}\n'.format(label, v))
 
             self.output_file.write('\n')
 
-        self.output_file.write('Row count: %s\n' % len(table.rows))
+        self.output_file.write(len(table.rows) % 'Row count: %s\n')
 
     def print_csv(self, table, column_ids, stats):
         """
@@ -331,6 +361,7 @@ def get_freq(table, column_id, freq_count=5, **kwargs):
 
 
 def launch_new_instance():
+    """TODO: Implement this function"""
     utility = CSVStat()
     utility.run()
 
