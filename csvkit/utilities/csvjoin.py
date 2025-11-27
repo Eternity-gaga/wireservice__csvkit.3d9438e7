@@ -32,23 +32,14 @@ class CSVJoin(CSVKitUtility):
         for path in self.args.input_paths:
             self.input_files.append(self._open_input_file(path))
 
-        if len(self.input_files) < 2:
-            self.argparser.error('You must specify at least two files to join.')
-
         if self.args.columns:
             join_column_names = self._parse_join_column_names(self.args.columns)
-
-            if len(join_column_names) == 1:
-                join_column_names = join_column_names * len(self.input_files)
 
             if len(join_column_names) != len(self.input_files):
                 self.argparser.error('The number of join column names must match the number of files, or be a single column name that exists in all files.')
 
         if (self.args.left_join or self.args.right_join or self.args.outer_join) and not self.args.columns:
             self.argparser.error('You must provide join column names when performing an outer join.')
-
-        if self.args.left_join and self.args.right_join:
-            self.argparser.error('It is not valid to specify both a left and a right join.')
 
         tables = []
         sniff_limit = self.args.sniff_limit
@@ -89,14 +80,6 @@ class CSVJoin(CSVKitUtility):
             # Full outer join
             for i, table in enumerate(tables[1:]):
                 jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1], full_outer=True)
-        elif self.args.columns:
-            # Inner join
-            for i, table in enumerate(tables[1:]):
-                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1], inner=True)
-        else:
-            # Sequential join
-            for table in tables[1:]:
-                jointab = agate.Table.join(jointab, table, full_outer=True)
 
         jointab.to_csv(self.output_file, **self.writer_kwargs)
 
