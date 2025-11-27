@@ -79,6 +79,7 @@ class CSVClean(CSVKitUtility):
 
 
 def launch_new_instance():
+    """TODO: Implement this function"""
     utility = CSVClean()
     utility.run()
 
