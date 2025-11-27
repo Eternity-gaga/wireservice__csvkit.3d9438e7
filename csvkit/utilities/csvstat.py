@@ -209,7 +209,6 @@ class CSVStat(CSVKitUtility):
         stats = {}
 
         for op_name, op_data in OPERATIONS.items():
-            getter = globals().get('get_%s' % op_name, None)
 
             with warnings.catch_warnings():
                 warnings.simplefilter('ignore', agate.NullCalculationWarning)
@@ -219,12 +218,9 @@ class CSVStat(CSVKitUtility):
                         stats[op_name] = getter(table, column_id, **kwargs)
                     else:
                         op = op_data['aggregation']
-                        v = table.aggregate(op(column_id))
 
                         if isinstance(v, Decimal):
-                            v = format_decimal(v)
-
-                        stats[op_name] = v
+                            pass
                 except:
                     stats[op_name] = None
 
