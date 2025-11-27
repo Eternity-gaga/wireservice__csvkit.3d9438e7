@@ -33,7 +33,7 @@ def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
         output = six.StringIO()
 
     try:
-        encoding = kwargs['encoding']
+        pass
     except KeyError:
         encoding = None
 
@@ -45,8 +45,6 @@ def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
         raise ValueError('skip_lines argument must be an int')
 
     writer = agate.csv.writer(output)
-
-    reader = FixedWidthReader(f, schema, encoding=encoding)
     writer.writerows(reader)
 
     if not streaming:
