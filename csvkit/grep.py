@@ -19,7 +19,7 @@ class FilteringCSVReader(six.Iterator):
 
     Empty values (the blank string or None) not be tested; the value in that position will not affect whether
     or not the filtering reader yields a prospective row.  To test for explicitly blank, use a regular
-    expression such as "^$" or "^\s*$"
+    expression such as "^$" or "^\\s*$"
 
     If patterns is a dictionary, the keys can be integers identifying indices in the input rows, or, if 'header'
     is True (as it is by default), they can be strings matching column names in the first row of the reader.
@@ -33,53 +33,52 @@ class FilteringCSVReader(six.Iterator):
     returned_header = False
     column_names = None
 
-    def __init__(self, reader, patterns, header=True, any_match=False, inverse=False):
-        super(FilteringCSVReader, self).__init__()
-
+    def __init__(self, reader, patterns, header=True, any_match=False,
+        inverse=False):
         self.reader = reader
         self.header = header
-
-        if self.header:
-            self.column_names = next(reader)
-
         self.any_match = any_match
         self.inverse = inverse
+        
+        if self.header:
+            try:
+                self.column_names = next(self.reader)
+            except StopIteration:
+                self.column_names = None
+                
         self.patterns = standardize_patterns(self.column_names, patterns)
 
     def __iter__(self):
         return self
 
     def __next__(self):
-        if self.column_names and not self.returned_header:
+        if self.header and not self.returned_header:
             self.returned_header = True
             return self.column_names
-
+            
         while True:
             row = next(self.reader)
-
             if self.test_row(row):
                 return row
 
-        raise StopIteration()
-
     def test_row(self, row):
+        if not self.patterns:
+            return not self.inverse
+            
+        results = []
         for idx, test in self.patterns.items():
             try:
                 value = row[idx]
             except IndexError:
                 value = ''
-            result = test(value)
-            if self.any_match:
-                if result:
-                    return not self.inverse  # True
-            else:
-                if not result:
-                    return self.inverse  # False
-
+            results.append(test(value))
+            
         if self.any_match:
-            return self.inverse  # False
+            passed = any(results)
         else:
-            return not self.inverse  # True
+            passed = all(results)
+            
+        return passed if not self.inverse else not passed
 
 
 def standardize_patterns(column_names, patterns):
