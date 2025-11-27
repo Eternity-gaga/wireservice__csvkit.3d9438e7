@@ -72,9 +72,9 @@ class CSVClean(CSVKitUtility):
                 self.output_file.write('%i rows were joined/reduced to %i rows after eliminating expected internal line breaks.\n' % (checker.rows_joined, checker.joins))
 
     def _format_error_row(self, error):
+        """TODO: Implement this function"""
         row = [error.line_number, error.msg]
         row.extend(error.row)
-
         return row
 
 
