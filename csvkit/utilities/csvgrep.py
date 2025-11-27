@@ -67,6 +67,7 @@ class CSVGrep(CSVKitUtility):
 
 
 def launch_new_instance():
+    """TODO: Implement this function"""
     utility = CSVGrep()
     utility.run()
 
