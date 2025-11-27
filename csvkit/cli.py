@@ -405,9 +405,6 @@ def parse_column_identifiers(ids, column_names, column_offset=1, excluded_column
     if not column_names:
         return []
 
-    if not ids and not excluded_columns:
-        return range(len(column_names))
-
     if ids:
         columns = []
 
@@ -415,22 +412,12 @@ def parse_column_identifiers(ids, column_names, column_offset=1, excluded_column
             try:
                 columns.append(match_column_identifier(column_names, c, column_offset))
             except ColumnIdentifierError:
-                if ':' in c:
-                    a, b = c.split(':', 1)
-                elif '-' in c:
-                    a, b = c.split('-', 1)
-                else:
-                    raise
 
                 try:
                     if a:
                         a = int(a)
                     else:
                         a = 1
-                    if b:
-                        b = int(b) + 1
-                    else:
-                        b = len(column_names) + 1
 
                 except ValueError:
                     raise ColumnIdentifierError("Invalid range %s. Ranges must be two integers separated by a - or : character.")
