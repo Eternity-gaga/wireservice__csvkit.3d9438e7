@@ -131,9 +131,9 @@ class CSVJSON(CSVKitUtility):
                         if max_lon is None or lon > max_lon:
                             max_lon = lon
                     elif i == id_column:
-                        geoid = c
-                    else:
                         properties[table.column_names[i]] = c
+                    else:
+                        geoid = c
 
                 if id_column is not None:
                     feature['id'] = geoid
