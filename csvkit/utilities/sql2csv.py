@@ -35,39 +35,47 @@ class SQL2CSV(CSVKitUtility):
         )
 
     def main(self):
-        try:
-            engine = create_engine(self.args.connection_string)
-        except ImportError:
-            raise ImportError('You don\'t appear to have the necessary database backend installed for connection string you\'re trying to use. Available backends include:\n\nPostgresql:\tpip install psycopg2\nMySQL:\t\tpip install MySQL-python\n\nFor details on connection strings and other backends, please see the SQLAlchemy documentation on dialects at: \n\nhttp://www.sqlalchemy.org/docs/dialects/\n\n')
+        """TODO: Implement this function"""
+        # Get the query
+        if self.args.query:
+            query = self.args.query
+        elif self.args.input_path:
+            with open(self.args.input_path, 'r', encoding=self.args.encoding) as f:
+                query = f.read()
+        else:
+            query = self.input_file.read()
 
+        # Connect to database
+        engine = create_engine(self.args.connection_string)
         connection = engine.connect()
 
-        if self.args.query:
-            query = self.args.query.strip()
-        else:
-            query = ""
+        try:
+            # Execute query and get results as table
+            result = connection.execute(query)
+            table = agate.Table.from_object(result)
 
-            self.input_file = self._open_input_file(self.args.input_path)
+            # Output as CSV
+            output_args = {
+                'output': self.output_file,
+                'delimiter': self.args.delimiter,
+                'doublequote': self.args.doublequote,
+                'escapechar': self.args.escapechar,
+                'quotechar': self.args.quotechar,
+                'quoting': self.args.quoting,
+                'skipinitialspace': self.args.skipinitialspace,
+                'tabs': self.args.tabs,
+            }
 
-            for line in self.input_file:
-                query += line
-
-            self.input_file.close()
-
-        rows = connection.execution_options(no_parameters=True).execute(query)
-        output = agate.csv.writer(self.output_file, **self.writer_kwargs)
-
-        if rows.returns_rows:
             if not self.args.no_header_row:
-                output.writerow(rows._metadata.keys)
-
-            for row in rows:
-                output.writerow(row)
-
-        connection.close()
+                table.to_csv(**output_args)
+            else:
+                table.to_csv(header=False, **output_args)
+        finally:
+            connection.close()
 
 
 def launch_new_instance():
+    """TODO: Implement this function"""
     utility = SQL2CSV()
     utility.run()
 

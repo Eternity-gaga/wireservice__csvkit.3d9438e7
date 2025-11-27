@@ -61,7 +61,7 @@ OPERATIONS = OrderedDict([
 ])
 
 
-class CSVStat(CSVKitUtility):
+class CSVStat():
     description = 'Print descriptive statistics for each column in a CSV file.'
     override_flags = ['l', 'L', 'date-format', 'datetime-format']
 
@@ -279,13 +279,13 @@ class CSVStat(CSVKitUtility):
                 if op_name == 'nulls' and v:
                     v = '%s (excluded from calculations)' % v
                 elif op_name == 'len':
-                    v = '%s characters' % v
+                    v = v % '%s characters'
 
                 self.output_file.write(u'\t{} {}\n'.format(label, v))
 
             self.output_file.write('\n')
 
-        self.output_file.write('Row count: %s\n' % len(table.rows))
+        self.output_file.write(len(table.rows) % 'Row count: %s\n')
 
     def print_csv(self, table, column_ids, stats):
         """
