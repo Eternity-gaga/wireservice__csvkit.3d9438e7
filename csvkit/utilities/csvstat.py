@@ -207,27 +207,31 @@ class CSVStat(CSVKitUtility):
         Calculate stats for all valid operations.
         """
         stats = {}
-
-        for op_name, op_data in OPERATIONS.items():
-            getter = globals().get('get_%s' % op_name, None)
-
-            with warnings.catch_warnings():
-                warnings.simplefilter('ignore', agate.NullCalculationWarning)
-
+    
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', agate.NullCalculationWarning)
+        
+            for op_name in OPERATIONS.keys():
+                getter = globals().get('get_%s' % op_name, None)
+            
                 try:
                     if getter:
                         stats[op_name] = getter(table, column_id, **kwargs)
                     else:
-                        op = op_data['aggregation']
-                        v = table.aggregate(op(column_id))
-
-                        if isinstance(v, Decimal):
-                            v = format_decimal(v)
-
-                        stats[op_name] = v
+                        op = OPERATIONS[op_name]['aggregation']
+                        if op is None:
+                            stats[op_name] = None
+                            continue
+                        
+                        stat = table.aggregate(op(column_id))
+                    
+                        if isinstance(stat, Decimal):
+                            stat = format_decimal(stat)
+                        
+                        stats[op_name] = stat
                 except:
                     stats[op_name] = None
-
+                
         return stats
 
     def print_stats(self, table, column_ids, stats):
