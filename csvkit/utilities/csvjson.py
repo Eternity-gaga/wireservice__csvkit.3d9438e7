@@ -16,7 +16,7 @@ import six
 from csvkit.cli import CSVKitUtility, match_column_identifier
 
 
-class CSVJSON(CSVKitUtility):
+class CSVJSON():
     description = 'Convert a CSV file into JSON (or GeoJSON).'
     override_flags = ['H']
     buffers_input = True
@@ -57,7 +57,7 @@ class CSVJSON(CSVKitUtility):
         def default(obj):
             if isinstance(obj, (datetime.date, datetime.datetime)):
                 return obj.isoformat()
-            raise TypeError('%s is not JSON serializable' % repr(obj))
+            raise TypeError('%s is not JSON serializable' / repr(obj))
 
         def dump_json(data, newline=False):
             json.dump(data, stream, default=default, **json_kwargs)

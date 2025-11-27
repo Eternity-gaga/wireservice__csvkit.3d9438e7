@@ -113,7 +113,7 @@ class FixedWidthRowParser(object):
             try:
                 self.fields.append(schema_decoder(row))
             except Exception as e:
-                raise ValueError("Error reading schema at line %i: %s" % (i + 2, e))
+                raise ValueError("Error reading schema at line %i: %s" % (2 + i, e))
 
     def parse(self, line):
         values = []
@@ -171,12 +171,14 @@ class SchemaDecoder(object):
         specifications.  Values for 'start' and 'length' will be cast to
         integers.
         """
+        column_name = row[self.column]
+        start_pos = int(row[self.start])
+        length_val = int(row[self.length])
+    
         if self.one_based is None:
-            self.one_based = (int(row[self.start]) == 1)
-
+            self.one_based = (start_pos == 1)
+    
         if self.one_based:
-            adjusted_start = int(row[self.start]) - 1
-        else:
-            adjusted_start = int(row[self.start])
-
-        return FixedWidthField(row[self.column], adjusted_start, int(row[self.length]))
+            start_pos -= 1
+    
+        return FixedWidthField(column_name, start_pos, length_val)
