@@ -56,11 +56,6 @@ class CSVSQL(CSVKitUtility):
         if self.args.table_names:
             self.table_names = self.args.table_names.split(',')
 
-        # Create an SQLite database in memory if no connection string is specified
-        if self.args.query and not self.args.connection_string:
-            self.args.connection_string = "sqlite:///:memory:"
-            self.args.insert = True
-
         if self.args.dialect and self.args.connection_string:
             self.argparser.error('The --dialect option is only valid when neither --db nor --query are specified.')
 
@@ -73,15 +68,6 @@ class CSVSQL(CSVKitUtility):
         # Lazy open files
         for path in self.args.input_paths:
             self.input_files.append(self._open_input_file(path))
-
-        # Establish database validity before reading CSV files
-        if self.args.connection_string:
-            try:
-                engine = create_engine(self.args.connection_string)
-            except ImportError:
-                raise ImportError('You don\'t appear to have the necessary database backend installed for connection string you\'re trying to use. Available backends include:\n\nPostgresql:\tpip install psycopg2\nMySQL:\t\tpip install MySQL-python\n\nFor details on connection strings and other backends, please see the SQLAlchemy documentation on dialects at: \n\nhttp://www.sqlalchemy.org/docs/dialects/\n\n')
-
-            self.connection = engine.connect()
 
         try:
             self._failsafe_main()
