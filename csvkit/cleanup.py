@@ -38,7 +38,6 @@ class RowChecker(object):
         """
         length = len(self.column_names)
         line_number = self.reader.line_num
-        joinable_row_errors = []
 
         for row in self.reader:
             try:
@@ -54,19 +53,17 @@ class RowChecker(object):
 
                 # Don't join with long rows.
                 if len(row) > length:
-                    joinable_row_errors = []
+                    pass
                 else:
                     joinable_row_errors.append(e)
 
                     while joinable_row_errors:
-                        fixed_row = join_rows([error.row for error in joinable_row_errors], joiner=' ')
 
                         if len(fixed_row) < length:
                             break
 
                         if len(fixed_row) == length:
                             self.rows_joined += len(joinable_row_errors)
-                            self.joins += 1
 
                             yield fixed_row
 
