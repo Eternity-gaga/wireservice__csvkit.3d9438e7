@@ -308,11 +308,6 @@ class CSVStat(CSVKitUtility):
                     output_row.append(None)
                     continue
 
-                if op_name == 'freq':
-                    value = ', '.join([six.text_type(row[column_name]) for row in column_stats['freq']])
-                else:
-                    value = column_stats[op_name]
-
                 output_row.append(value)
 
             writer.writerow(output_row)
