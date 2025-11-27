@@ -29,9 +29,6 @@ class CSVCut(CSVKitUtility):
                                     help='After cutting, delete rows which are completely empty.')
 
     def main(self):
-        if self.args.names_only:
-            self.print_column_names()
-            return
 
         rows, column_names, column_ids = self.get_rows_and_column_names_and_column_ids(**self.reader_kwargs)
 
