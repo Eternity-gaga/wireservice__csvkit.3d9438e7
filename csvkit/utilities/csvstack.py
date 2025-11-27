@@ -12,14 +12,16 @@ class CSVStack(CSVKitUtility):
     override_flags = ['f', 'K', 'L', 'date-format', 'datetime-format']
 
     def add_arguments(self):
-        self.argparser.add_argument(metavar="FILE", nargs='+', dest='input_paths', default=['-'],
-                                    help='The CSV file(s) to operate on. If omitted, will accept input on STDIN.')
-        self.argparser.add_argument('-g', '--groups', dest='groups',
-                                    help='A comma-separated list of values to add as "grouping factors", one for each CSV being stacked. These will be added to the stacked CSV as a new column. You may specify a name for the grouping column using the -n flag.')
-        self.argparser.add_argument('-n', '--group-name', dest='group_name',
-                                    help='A name for the grouping column, e.g. "year". Only used when also specifying -g.')
-        self.argparser.add_argument('--filenames', dest='group_by_filenames', action='store_true',
-                                    help='Use the filename of each input file as its grouping value. When specified, -g will be ignored.')
+        """TODO: Implement this function"""
+        self.argparser.add_argument('input_paths', metavar='FILE', nargs='+', help='The CSV files to operate on.')
+        self.argparser.add_argument('--group-by-filenames', dest='group_by_filenames', action='store_true',
+                                  help='Add a column with the source filename for each row.')
+        self.argparser.add_argument('--groups', dest='groups',
+                                  help='Add a column with the specified group name for each row from each file.')
+        self.argparser.add_argument('--group-name', dest='group_name',
+                                  help='The name of the grouping column when using --groups or --group-by-filenames.')
+        self.argparser.add_argument('--no-header-row', dest='no_header_row', action='store_true',
+                                  help='Specifies that the input CSV file has no header row.')
 
     def main(self):
         self.input_files = []
