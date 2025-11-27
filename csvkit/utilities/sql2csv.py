@@ -43,8 +43,6 @@ class SQL2CSV(CSVKitUtility):
         connection = engine.connect()
 
         if self.args.query:
-            query = self.args.query.strip()
-        else:
             query = ""
 
             self.input_file = self._open_input_file(self.args.input_path)
@@ -53,6 +51,8 @@ class SQL2CSV(CSVKitUtility):
                 query += line
 
             self.input_file.close()
+        else:
+            query = self.args.query.strip()
 
         rows = connection.execution_options(no_parameters=True).execute(query)
         output = agate.csv.writer(self.output_file, **self.writer_kwargs)
