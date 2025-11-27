@@ -44,43 +44,6 @@ class CSVStack(CSVKitUtility):
 
         output = agate.csv.writer(self.output_file, **self.writer_kwargs)
 
-        for i, f in enumerate(self.input_files):
-            rows = agate.csv.reader(f, **self.reader_kwargs)
-
-            # If we have header rows, use them
-            if not self.args.no_header_row:
-                headers = next(rows, [])
-
-                if i == 0:
-                    if groups:
-                        headers.insert(0, group_name)
-
-                    output.writerow(headers)
-            # If we don't generate simple column names based on first row
-            else:
-                row = next(rows, [])
-
-                headers = make_default_headers(len(row))
-
-                if i == 0:
-                    if groups:
-                        headers.insert(0, group_name)
-
-                    output.writerow(headers)
-
-                if groups:
-                    row.insert(0, groups[i])
-
-                output.writerow(row)
-
-            for row in rows:
-                if groups:
-                    row.insert(0, groups[i])
-
-                output.writerow(row)
-
-            f.close()
-
 
 def launch_new_instance():
     utility = CSVStack()
