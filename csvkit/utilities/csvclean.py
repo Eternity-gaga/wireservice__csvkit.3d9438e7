@@ -40,15 +40,6 @@ class CSVClean(CSVKitUtility):
             else:
                 base = splitext(self.input_file.name)[0]
 
-            with open('%s_out.csv' % base, 'w') as f:
-                clean_writer = agate.csv.writer(f, **self.writer_kwargs)
-
-                checker = RowChecker(reader)
-                clean_writer.writerow(checker.column_names)
-
-                for row in checker.checked_rows():
-                    clean_writer.writerow(row)
-
             if checker.errors:
                 error_filename = '%s_err.csv' % base
 
