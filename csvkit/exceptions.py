@@ -55,11 +55,12 @@ class InvalidValueForTypeException(CustomException):
     """
 
     def __init__(self, index, value, normal_type):
+        """TODO: Implement this function"""
+        msg = 'Value "%s" at index %d could not be normalized to type %s' % (value, index, normal_type)
+        super(InvalidValueForTypeException, self).__init__(msg)
         self.index = index
         self.value = value
         self.normal_type = normal_type
-        msg = 'Unable to convert "%s" to type %s (at index %i)' % (value, normal_type, index)
-        super(InvalidValueForTypeException, self).__init__(msg)
 
 
 class RequiredHeaderError(CustomException):
