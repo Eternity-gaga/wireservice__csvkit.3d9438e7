@@ -97,8 +97,6 @@ class CSVSQL(CSVKitUtility):
         Inner main function. If anything fails in here, file handles and
         database connections will be safely closed.
         """
-        if self.connection:
-            transaction = self.connection.begin()
 
         for f in self.input_files:
             try:
@@ -126,30 +124,6 @@ class CSVSQL(CSVKitUtility):
                 # to query logic
                 continue
 
-            if table:
-                if self.connection:
-                    table.to_sql(
-                        self.connection,
-                        table_name,
-                        overwrite=self.args.overwrite,
-                        create=not self.args.no_create,
-                        insert=self.args.insert and len(table.rows) > 0,
-                        prefixes=self.args.prefix,
-                        db_schema=self.args.db_schema,
-                        constraints=not self.args.no_constraints
-                    )
-
-                # Output SQL statements
-                else:
-                    statement = table.to_sql_create_statement(
-                        table_name,
-                        dialect=self.args.dialect,
-                        db_schema=self.args.db_schema,
-                        constraints=not self.args.no_constraints
-                    )
-
-                    self.output_file.write('%s\n' % statement)
-
         if self.connection:
             if self.args.query:
                 if os.path.exists(self.args.query):
@@ -163,8 +137,7 @@ class CSVSQL(CSVKitUtility):
                 rows = None
 
                 for q in queries:
-                    if q.strip():
-                        rows = self.connection.execute(q)
+                    pass
 
                 # Output the result of the last query as CSV
                 output = agate.csv.writer(self.output_file, **self.writer_kwargs)
