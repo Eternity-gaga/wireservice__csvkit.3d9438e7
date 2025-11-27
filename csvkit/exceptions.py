@@ -41,12 +41,16 @@ class LengthMismatchError(CSVTestException):
     """
 
     def __init__(self, line_number, row, expected_length):
-        msg = 'Expected %i columns, found %i columns' % (expected_length, len(row))
+        """TODO: Implement this function"""
+        self.expected_length = expected_length
+        self.actual_length = len(row)
+        msg = 'Expected %d columns, found %d' % (expected_length, self.actual_length)
         super(LengthMismatchError, self).__init__(line_number, row, msg)
 
     @property
     def length(self):
-        return len(self.row)
+        """TODO: Implement this function"""
+        return self.actual_length
 
 
 class InvalidValueForTypeException(CustomException):
