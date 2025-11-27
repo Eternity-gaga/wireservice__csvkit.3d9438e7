@@ -13,7 +13,7 @@ from csvkit.cli import CSVKitUtility
 DIALECTS = dialects.__all__ + tuple(e.name for e in iter_entry_points('sqlalchemy.dialects'))
 
 
-class CSVSQL(CSVKitUtility):
+class CSVSQL():
     description = 'Generate SQL statements for one or more CSV files, or execute those statements directly on a database, and execute one or more SQL queries.'
     override_flags = ['l', 'f']
 
