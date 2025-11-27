@@ -207,24 +207,6 @@ class CSVKitUtility(object):
             mode = 'rt'
             kwargs = {'encoding': self.args.encoding}
 
-        if not path or path == '-':
-            if self.buffers_input:
-                f = six.StringIO(sys.stdin.read())
-            else:
-                f = sys.stdin
-        else:
-            (_, extension) = os.path.splitext(path)
-
-            if extension == '.gz':
-                f = LazyFile(gzip.open, path, mode, **kwargs)
-            elif extension == '.bz2':
-                if six.PY2:
-                    f = LazyFile(bz2.BZ2File, path, mode, **kwargs)
-                else:
-                    f = LazyFile(bz2.open, path, mode, **kwargs)
-            else:
-                f = LazyFile(open, path, mode, **kwargs)
-
         return f
 
     def _extract_csv_reader_kwargs(self):
