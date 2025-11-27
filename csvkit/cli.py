@@ -68,11 +68,6 @@ class CSVKitUtility(object):
         self._init_common_parser()
         self.add_arguments()
         self.args = self.argparser.parse_args(args)
-        # Output file is only set during testing.
-        if output_file is None:
-            self.output_file = sys.stdout
-        else:
-            self.output_file = output_file
 
         self.reader_kwargs = self._extract_csv_reader_kwargs()
         self.writer_kwargs = self._extract_csv_writer_kwargs()
