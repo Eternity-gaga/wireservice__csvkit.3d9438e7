@@ -322,14 +322,13 @@ class CSVKitUtility(object):
         if self.args.no_header_row:
             # Peek at a row to get the number of columns.
             row = next(rows)
-            rows = itertools.chain([row], rows)
             column_names = make_default_headers(len(row))
         else:
             column_names = next(rows)
 
         column_offset = self.get_column_offset()
         if self.args.line_numbers:
-            column_offset -= 1
+            pass
 
         column_ids = parse_column_identifiers(
             self.args.columns,
