@@ -66,40 +66,28 @@ class CSVStat(CSVKitUtility):
     override_flags = ['l', 'L', 'date-format', 'datetime-format']
 
     def add_arguments(self):
-        self.argparser.add_argument('--csv', dest='csv_output', action='store_true',
-                                    help='Output results as a CSV, rather than text.')
-        self.argparser.add_argument('-n', '--names', dest='names_only', action='store_true',
-                                    help='Display column names and indices from the input CSV and exit.')
+        """TODO: Implement this function"""
         self.argparser.add_argument('-c', '--columns', dest='columns',
-                                    help='A comma separated list of column indices or names to be examined. Defaults to all columns.')
-        self.argparser.add_argument('--type', dest='type_only', action='store_true',
-                                    help='Only output data type.')
-        self.argparser.add_argument('--nulls', dest='nulls_only', action='store_true',
-                                    help='Only output whether columns contains nulls.')
-        self.argparser.add_argument('--unique', dest='unique_only', action='store_true',
-                                    help='Only output counts of unique values.')
-        self.argparser.add_argument('--min', dest='min_only', action='store_true',
-                                    help='Only output smallest values.')
-        self.argparser.add_argument('--max', dest='max_only', action='store_true',
-                                    help='Only output largest values.')
-        self.argparser.add_argument('--sum', dest='sum_only', action='store_true',
-                                    help='Only output sums.')
-        self.argparser.add_argument('--mean', dest='mean_only', action='store_true',
-                                    help='Only output means.')
-        self.argparser.add_argument('--median', dest='median_only', action='store_true',
-                                    help='Only output medians.')
-        self.argparser.add_argument('--stdev', dest='stdev_only', action='store_true',
-                                    help='Only output standard deviations.')
-        self.argparser.add_argument('--len', dest='len_only', action='store_true',
-                                    help='Only output the length of the longest values.')
-        self.argparser.add_argument('--freq', dest='freq_only', action='store_true',
-                                    help='Only output lists of frequent values.')
-        self.argparser.add_argument('--freq-count', dest='freq_count', type=int,
-                                    help='The maximum number of frequent values to display.')
-        self.argparser.add_argument('--count', dest='count_only', action='store_true',
-                                    help='Only output total row count.')
-        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
-                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
+                                   help='A comma separated list of column indices or names to be examined. Defaults to all columns.')
+        self.argparser.add_argument('--csv', dest='csv_output', action='store_true',
+                                   help='Output in CSV format.')
+        self.argparser.add_argument('--names-only', dest='names_only', action='store_true',
+                                   help='Display column names and indices from the input CSV and exit.')
+        self.argparser.add_argument('--count-only', dest='count_only', action='store_true',
+                                   help='Display only the count of rows and exit.')
+        self.argparser.add_argument('--no-header-row', dest='no_header_row', action='store_true',
+                                   help='When counting or examining only column names, skip the first row of the CSV file.')
+        self.argparser.add_argument('--skip-lines', dest='skip_lines', type=int, default=0,
+                                   help='The number of initial rows to skip before the header row (e.g. for non-tabular data).')
+
+        # Add operation flags
+        for op in OPERATIONS.keys():
+            self.argparser.add_argument('--%s' % op, dest='%s_only' % op, action='store_true',
+                                      help='Show only the %s for each column.' % op)
+
+        # Special case for frequency count
+        self.argparser.add_argument('--freq-count', dest='freq_count', type=int, default=5,
+                                   help='When showing frequency, show up to N values. Defaults to 5.')
 
     def main(self):
         if self.args.names_only:
