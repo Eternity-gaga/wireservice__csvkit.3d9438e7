@@ -29,20 +29,20 @@ class CSVCut(CSVKitUtility):
                                     help='After cutting, delete rows which are completely empty.')
 
     def main(self):
-        if self.args.names_only:
-            self.print_column_names()
-            return
-
-        rows, column_names, column_ids = self.get_rows_and_column_names_and_column_ids(**self.reader_kwargs)
-
-        output = agate.csv.writer(self.output_file, **self.writer_kwargs)
-        output.writerow([column_names[column_id] for column_id in column_ids])
 
         for row in rows:
             out_row = [row[column_id] if column_id < len(row) else None for column_id in column_ids]
 
             if not self.args.delete_empty or ''.join(out_row):
                 output.writerow(out_row)
+        if self.args.names_only:
+            self.print_column_names()
+            return
+
+        output = agate.csv.writer(self.output_file, **self.writer_kwargs)
+
+        rows, column_names, column_ids = self.get_rows_and_column_names_and_column_ids(**self.reader_kwargs)
+        output.writerow([column_names[column_id] for column_id in column_ids])
 
 
 def launch_new_instance():
