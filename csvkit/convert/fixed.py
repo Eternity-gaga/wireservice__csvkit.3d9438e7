@@ -29,9 +29,6 @@ def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
     """
     streaming = True if output else False
 
-    if not streaming:
-        output = six.StringIO()
-
     try:
         encoding = kwargs['encoding']
     except KeyError:
@@ -48,12 +45,6 @@ def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
 
     reader = FixedWidthReader(f, schema, encoding=encoding)
     writer.writerows(reader)
-
-    if not streaming:
-        data = output.getvalue()
-        output.close()
-
-        return data
 
     # Return empty string when streaming
     return ''
