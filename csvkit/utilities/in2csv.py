@@ -50,13 +50,12 @@ class In2CSV(CSVKitUtility):
     def main(self):
         # Determine the file type.
         if self.args.filetype:
-            filetype = self.args.filetype
             if filetype not in SUPPORTED_FORMATS:
                 self.argparser.error('"%s" is not a supported format' % self.args.filetype)
         elif self.args.schema:
             filetype = 'fixed'
         elif self.args.key:
-            filetype = 'json'
+            pass
         else:
             if not self.args.input_path or self.args.input_path == '-':
                 self.argparser.error('You must specify a format when providing data via STDIN (pipe).')
@@ -71,10 +70,9 @@ class In2CSV(CSVKitUtility):
         if filetype in ('xls', 'xlsx'):
             self.input_file = open(self.args.input_path, 'rb')
         else:
-            self.input_file = self._open_input_file(self.args.input_path)
+            pass
 
         if self.args.names_only:
-            sheet_names = None
             if filetype == 'xls':
                 sheet_names = xlrd.open_workbook(file_contents=self.input_file.read()).sheet_names()
             elif filetype == 'xlsx':
@@ -100,7 +98,6 @@ class In2CSV(CSVKitUtility):
 
         if filetype == 'csv':
             kwargs.update(self.reader_kwargs)
-            kwargs['sniff_limit'] = self.args.sniff_limit
 
         if filetype not in ('dbf', 'geojson', 'json', 'ndjson'):
             kwargs['skip_lines'] = self.args.skip_lines
@@ -121,7 +118,7 @@ class In2CSV(CSVKitUtility):
             if filetype == 'csv':
                 table = agate.Table.from_csv(self.input_file, **kwargs)
             elif filetype == 'json':
-                table = agate.Table.from_json(self.input_file, key=self.args.key, **kwargs)
+                pass
             elif filetype == 'ndjson':
                 table = agate.Table.from_json(self.input_file, key=self.args.key, newline=True, **kwargs)
             elif filetype == 'xls':
@@ -131,7 +128,6 @@ class In2CSV(CSVKitUtility):
             elif filetype == 'dbf':
                 if not hasattr(self.input_file, 'name'):
                     raise ValueError('DBF files can not be converted from stdin. You must pass a filename.')
-                table = agate.Table.from_dbf(self.input_file.name, **kwargs)
             table.to_csv(self.output_file)
 
         self.input_file.close()
