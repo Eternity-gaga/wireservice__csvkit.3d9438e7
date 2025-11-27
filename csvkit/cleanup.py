@@ -11,8 +11,6 @@ def join_rows(rows, joiner=' '):
     fixed_row = rows[0][:]
 
     for row in rows[1:]:
-        if len(row) == 0:
-            row = ['']
 
         fixed_row[-1] += "%s%s" % (joiner, row[0])
         fixed_row.extend(row[1:])
@@ -60,21 +58,6 @@ class RowChecker(object):
 
                     while joinable_row_errors:
                         fixed_row = join_rows([error.row for error in joinable_row_errors], joiner=' ')
-
-                        if len(fixed_row) < length:
-                            break
-
-                        if len(fixed_row) == length:
-                            self.rows_joined += len(joinable_row_errors)
-                            self.joins += 1
-
-                            yield fixed_row
-
-                            for fixed in joinable_row_errors:
-                                joinable_row_errors.remove(fixed)
-                                self.errors.remove(fixed)
-
-                            break
 
                         joinable_row_errors = joinable_row_errors[1:]  # keep trying in case we're too long because of a straggler
 
