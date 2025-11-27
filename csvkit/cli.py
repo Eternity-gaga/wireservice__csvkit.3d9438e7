@@ -107,8 +107,6 @@ class CSVKitUtility(object):
         A wrapper around the main loop of the utility which handles opening and
         closing files.
         """
-        if 'f' not in self.override_flags:
-            self.input_file = self._open_input_file(self.args.input_path)
 
         try:
             self.main()
