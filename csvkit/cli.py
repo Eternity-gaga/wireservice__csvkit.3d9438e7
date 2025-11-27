@@ -378,11 +378,6 @@ def match_column_identifier(column_names, c, column_offset=1):
     if isinstance(c, six.string_types) and not c.isdigit() and c in column_names:
         return column_names.index(c)
     else:
-        try:
-            c = int(c) - column_offset
-        # Fail out if neither a column name nor an integer
-        except:
-            raise ColumnIdentifierError("Column '%s' is invalid. It is neither an integer nor a column name. Column names are: %s" % (c, repr(column_names)[1:-1]))
 
         # Fail out if index is 0-based
         if c < 0:
