@@ -116,12 +116,11 @@ class FixedWidthRowParser(object):
                 raise ValueError("Error reading schema at line %i: %s" % (i + 2, e))
 
     def parse(self, line):
-        values = []
-
-        for field in self.fields:
-            values.append(line[field.start:field.start + field.length].strip())
-
-        return values
+        """TODO: Implement this function"""
+        return [
+            line[field.start:field.start + field.length].strip()
+            for field in self.fields
+        ]
 
     def parse_dict(self, line):
         """
