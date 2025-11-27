@@ -15,34 +15,62 @@ from csvkit.cli import CSVKitUtility
 
 
 class CSVCut(CSVKitUtility):
-    description = 'Filter and truncate CSV files. Like the Unix "cut" command, but for tabular data.'
+    description = (
+        'Filter and truncate CSV files. Like the Unix "cut" command, but for tabular data.'
+        )
     override_flags = ['L', 'date-format', 'datetime-format']
 
     def add_arguments(self):
-        self.argparser.add_argument('-n', '--names', dest='names_only', action='store_true',
-                                    help='Display column names and indices from the input CSV and exit.')
-        self.argparser.add_argument('-c', '--columns', dest='columns',
-                                    help='A comma separated list of column indices or names to be extracted. Defaults to all columns.')
-        self.argparser.add_argument('-C', '--not-columns', dest='not_columns',
-                                    help='A comma separated list of column indices or names to be excluded. Defaults to no columns.')
-        self.argparser.add_argument('-x', '--delete-empty-rows', dest='delete_empty', action='store_true',
-                                    help='After cutting, delete rows which are completely empty.')
+        self.argparser.add_argument(
+            '-n', '--names', dest='names_only', action='store_true',
+            help='Display column names and indices from the input CSV and exit.'
+        )
+        self.argparser.add_argument(
+            '-c', '--columns', dest='columns',
+            help='A comma separated list of column indices or names to be extracted.'
+        )
+        self.argparser.add_argument(
+            '-C', '--not-columns', dest='not_columns',
+            help='A comma separated list of column indices or names to be excluded.'
+        )
+        self.argparser.add_argument(
+            '-x', '--delete-empty-rows', dest='delete_empty', action='store_true',
+            help='After cutting, delete rows which are completely empty.'
+        )
 
     def main(self):
         if self.args.names_only:
-            self.print_column_names()
+            reader = agate.csv.reader(self.input_file, **self.reader_kwargs)
+            for i, column in enumerate(next(reader)):
+                self.output_file.write(f'{i}: {column}\n')
             return
 
-        rows, column_names, column_ids = self.get_rows_and_column_names_and_column_ids(**self.reader_kwargs)
+        kwargs = dict(list(self.reader_kwargs.items()) + [('column_types', self.get_column_types())])
+        table = agate.Table.from_csv(self.input_file, **kwargs)
 
-        output = agate.csv.writer(self.output_file, **self.writer_kwargs)
-        output.writerow([column_names[column_id] for column_id in column_ids])
+        if self.args.columns or self.args.not_columns:
+            column_ids = []
+            
+            if self.args.columns:
+                column_ids = self.args.columns.split(',')
+            
+            if self.args.not_columns:
+                not_columns = self.args.not_columns.split(',')
+                all_columns = table.column_names
+                column_ids = [
+                    str(i) for i, name in enumerate(all_columns)
+                    if name not in not_columns and str(i) not in not_columns
+                ]
+            
+            try:
+                table = table.select(column_ids)
+            except KeyError:
+                raise ValueError('One or more specified columns do not exist.')
 
-        for row in rows:
-            out_row = [row[column_id] if column_id < len(row) else None for column_id in column_ids]
+        if self.args.delete_empty:
+            table = table.where(lambda row: any(row.values()))
 
-            if not self.args.delete_empty or ''.join(out_row):
-                output.writerow(out_row)
+        table.to_csv(self.output_file)
 
 
 def launch_new_instance():
