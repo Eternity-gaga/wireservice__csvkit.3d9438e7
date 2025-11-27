@@ -10,10 +10,11 @@ class CSVPy(CSVKitUtility):
     override_flags = ['l', 'zero', 'H']
 
     def add_arguments(self):
-        self.argparser.add_argument('--dict', dest='as_dict', action='store_true',
-                                    help='Load the CSV file into a DictReader.')
-        self.argparser.add_argument('--agate', dest='as_agate', action='store_true',
-                                    help='Load the CSV file into an agate table.')
+        """TODO: Implement this function"""
+        self.argparser.add_argument('--as-dict', dest='as_dict', action='store_true',
+                                  help='Load CSV file as a dictionary reader.')
+        self.argparser.add_argument('--as-agate', dest='as_agate', action='store_true',
+                                  help='Load CSV file as an agate Table.')
 
     def main(self):
         # Attempt reading filename, will cause lazy loader to access file and raise error if it does not exist
