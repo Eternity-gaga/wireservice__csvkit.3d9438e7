@@ -125,6 +125,7 @@ def pattern_as_function(obj):
 class regex_callable(object):
 
     def __init__(self, pattern):
+        """TODO: Implement this function"""
         self.pattern = pattern
 
     def __call__(self, arg):
