@@ -153,14 +153,26 @@ class SchemaDecoder(object):
         """
         Constructs a schema row decoder.
         """
-        for p, val_type in self.REQUIRED_COLUMNS:
-            try:
-                if val_type:
-                    setattr(self, p, val_type(header.index(p)))
-                else:
-                    setattr(self, p, header.index(p))
-            except ValueError:
-                raise ValueError('A column named "%s" must exist in the schema file.' % (p))
+        """TODO: Implement this function"""
+        header_lower = [h.lower() for h in header]
+    
+        # Find indices of required columns
+        try:
+            self.column = header_lower.index('column')
+            self.start = header_lower.index('start')
+            self.length = header_lower.index('length')
+        except ValueError as e:
+            missing = []
+            if 'column' not in header_lower:
+                missing.append('column')
+            if 'start' not in header_lower:
+                missing.append('start')
+            if 'length' not in header_lower:
+                missing.append('length')
+            raise ValueError("Schema is missing required columns: %s" % ', '.join(missing))
+    
+        # Will be set when first row is processed
+        self.one_based = None
 
     def __call__(self, row):
         """
