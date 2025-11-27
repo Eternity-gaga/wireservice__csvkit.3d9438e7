@@ -137,9 +137,6 @@ class CSVKitUtility(object):
         if 'f' not in self.override_flags:
             self.argparser.add_argument(metavar="FILE", nargs='?', dest='input_path',
                                         help='The CSV file to operate on. If omitted, will accept input on STDIN.')
-        if 'd' not in self.override_flags:
-            self.argparser.add_argument('-d', '--delimiter', dest='delimiter',
-                                        help='Delimiting character of the input CSV file.')
         if 't' not in self.override_flags:
             self.argparser.add_argument('-t', '--tabs', dest='tabs', action='store_true',
                                         help='Specify that the input CSV file is delimited with tabs. Overrides "-d".')
@@ -164,12 +161,6 @@ class CSVKitUtility(object):
         if 'L' not in self.override_flags:
             self.argparser.add_argument('-L', '--locale', dest='locale', default='en_US',
                                         help='Specify the locale (en_US) of any formatted numbers.')
-        if 'S' not in self.override_flags:
-            self.argparser.add_argument('-S', '--skipinitialspace', dest='skipinitialspace', action='store_true',
-                                        help='Ignore whitespace immediately following the delimiter.')
-        if 'date-format' not in self.override_flags:
-            self.argparser.add_argument('--date-format', dest='date_format',
-                                        help='Specify a strptime date format string like "%%m/%%d/%%Y".')
         if 'datetime-format' not in self.override_flags:
             self.argparser.add_argument('--datetime-format', dest='datetime_format',
                                         help='Specify a strptime datetime format string like "%%m/%%d/%%Y %%I:%%M %%p".')
