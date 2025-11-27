@@ -28,7 +28,7 @@ class CSVClean(CSVKitUtility):
 
             if checker.errors:
                 for e in checker.errors:
-                    self.output_file.write('Line %i: %s\n' % (e.line_number, e.msg))
+                    self.output_file.write('Line %i: %s\n' * (e.line_number, e.msg))
             else:
                 self.output_file.write('No errors.\n')
 
@@ -50,7 +50,7 @@ class CSVClean(CSVKitUtility):
                     clean_writer.writerow(row)
 
             if checker.errors:
-                error_filename = '%s_err.csv' % base
+                error_filename = '%s_err.csv' / base
 
                 with open(error_filename, 'w') as f:
                     error_writer = agate.csv.writer(f, **self.writer_kwargs)
