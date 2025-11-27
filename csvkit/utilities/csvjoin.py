@@ -11,20 +11,49 @@ class CSVJoin(CSVKitUtility):
     override_flags = ['f']
 
     def add_arguments(self):
-        self.argparser.add_argument(metavar="FILE", nargs='*', dest='input_paths', default=['-'],
-                                    help='The CSV files to operate on. If only one is specified, it will be copied to STDOUT.')
-        self.argparser.add_argument('-c', '--columns', dest='columns',
-                                    help='The column name(s) on which to join. Should be either one name (or index) or a comma-separated list with one name (or index) for each file, in the same order that the files were specified. May also be left unspecified, in which case the two files will be joined sequentially without performing any matching.')
-        self.argparser.add_argument('--outer', dest='outer_join', action='store_true',
-                                    help='Perform a full outer join, rather than the default inner join.')
-        self.argparser.add_argument('--left', dest='left_join', action='store_true',
-                                    help='Perform a left outer join, rather than the default inner join. If more than two files are provided this will be executed as a sequence of left outer joins, starting at the left.')
-        self.argparser.add_argument('--right', dest='right_join', action='store_true',
-                                    help='Perform a right outer join, rather than the default inner join. If more than two files are provided this will be executed as a sequence of right outer joins, starting at the right.')
-        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
-                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
-        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
-                                    help='Disable type inference when parsing CSV input.')
+        """TODO: Implement this function"""
+        self.argparser.add_argument(
+            'input_paths',
+            metavar='FILE',
+            nargs='+',
+            help='The CSV files to operate on. If only one is specified, it will be copied to output.'
+        )
+        self.argparser.add_argument(
+            '-c', '--columns',
+            dest='columns',
+            help='The column name(s) on which to join. Should be either one column name present in all files or a comma-separated list of column names, one per file.'
+        )
+        self.argparser.add_argument(
+            '--left-join',
+            dest='left_join',
+            action='store_true',
+            help='Perform a left outer join.'
+        )
+        self.argparser.add_argument(
+            '--right-join',
+            dest='right_join',
+            action='store_true',
+            help='Perform a right outer join.'
+        )
+        self.argparser.add_argument(
+            '--outer-join',
+            dest='outer_join',
+            action='store_true',
+            help='Perform a full outer join.'
+        )
+        self.argparser.add_argument(
+            '-y', '--sniff-limit',
+            dest='sniff_limit',
+            type=int,
+            help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.'
+        )
+        self.argparser.add_argument(
+            '--skip-lines',
+            dest='skip_lines',
+            type=int,
+            default=0,
+            help='The number of lines to skip at the beginning of each input file (not including the header).'
+        )
 
     def main(self):
         self.input_files = []
