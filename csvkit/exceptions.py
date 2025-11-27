@@ -46,6 +46,7 @@ class LengthMismatchError(CSVTestException):
 
     @property
     def length(self):
+        """TODO: Implement this function"""
         return len(self.row)
 
 
