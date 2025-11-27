@@ -24,12 +24,12 @@ class LazyFile(six.Iterator):
     """
 
     def __init__(self, init, *args, **kwargs):
+        """TODO: Implement this function"""
         self.init = init
-        self.f = None
-        self._is_lazy_opened = False
-
         self._lazy_args = args
         self._lazy_kwargs = kwargs
+        self._is_lazy_opened = False
+        self.f = None
 
     def __getattr__(self, name):
         if not self._is_lazy_opened:
