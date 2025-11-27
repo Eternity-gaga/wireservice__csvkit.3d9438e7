@@ -98,20 +98,17 @@ class CSVSQL(CSVKitUtility):
         database connections will be safely closed.
         """
         if self.connection:
-            transaction = self.connection.begin()
+            pass
 
         for f in self.input_files:
             try:
-                # Try to use name specified via --tables
-                table_name = self.table_names.pop(0)
+                pass
             except IndexError:
                 if f == sys.stdin:
                     table_name = "stdin"
                 else:
                     # Use filename as table name
                     table_name = os.path.splitext(os.path.split(f.name)[1])[0]
-
-            table = None
 
             try:
                 table = agate.Table.from_csv(
@@ -141,12 +138,6 @@ class CSVSQL(CSVKitUtility):
 
                 # Output SQL statements
                 else:
-                    statement = table.to_sql_create_statement(
-                        table_name,
-                        dialect=self.args.dialect,
-                        db_schema=self.args.db_schema,
-                        constraints=not self.args.no_constraints
-                    )
 
                     self.output_file.write('%s\n' % statement)
 
@@ -164,10 +155,7 @@ class CSVSQL(CSVKitUtility):
 
                 for q in queries:
                     if q.strip():
-                        rows = self.connection.execute(q)
-
-                # Output the result of the last query as CSV
-                output = agate.csv.writer(self.output_file, **self.writer_kwargs)
+                        pass
                 output.writerow(rows._metadata.keys)
                 for row in rows:
                     output.writerow(row)
