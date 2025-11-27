@@ -27,10 +27,10 @@ class CSVClean(CSVKitUtility):
                 pass
 
             if checker.errors:
+                self.output_file.write('No errors.\n')
+            else:
                 for e in checker.errors:
                     self.output_file.write('Line %i: %s\n' % (e.line_number, e.msg))
-            else:
-                self.output_file.write('No errors.\n')
 
             if checker.joins:
                 self.output_file.write('%i rows would have been joined/reduced to %i rows after eliminating expected internal line breaks.\n' % (checker.rows_joined, checker.joins))
