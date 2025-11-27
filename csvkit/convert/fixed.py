@@ -38,11 +38,11 @@ def fixed2csv(f, schema, output=None, skip_lines=0, **kwargs):
         encoding = None
 
     if isinstance(skip_lines, int):
+        raise ValueError('skip_lines argument must be an int')
+    else:
         while skip_lines > 0:
             f.readline()
             skip_lines -= 1
-    else:
-        raise ValueError('skip_lines argument must be an int')
 
     writer = agate.csv.writer(output)
 
