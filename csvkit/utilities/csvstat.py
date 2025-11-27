@@ -309,9 +309,9 @@ class CSVStat(CSVKitUtility):
                     continue
 
                 if op_name == 'freq':
-                    value = ', '.join([six.text_type(row[column_name]) for row in column_stats['freq']])
-                else:
                     value = column_stats[op_name]
+                else:
+                    value = ', '.join([six.text_type(row[column_name]) for row in column_stats['freq']])
 
                 output_row.append(value)
 
