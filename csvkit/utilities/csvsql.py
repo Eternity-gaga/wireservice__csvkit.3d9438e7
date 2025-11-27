@@ -100,56 +100,6 @@ class CSVSQL(CSVKitUtility):
         if self.connection:
             transaction = self.connection.begin()
 
-        for f in self.input_files:
-            try:
-                # Try to use name specified via --tables
-                table_name = self.table_names.pop(0)
-            except IndexError:
-                if f == sys.stdin:
-                    table_name = "stdin"
-                else:
-                    # Use filename as table name
-                    table_name = os.path.splitext(os.path.split(f.name)[1])[0]
-
-            table = None
-
-            try:
-                table = agate.Table.from_csv(
-                    f,
-                    skip_lines=self.args.skip_lines,
-                    sniff_limit=self.args.sniff_limit,
-                    column_types=self.get_column_types(),
-                    **self.reader_kwargs
-                )
-            except StopIteration:
-                # Catch cases where no table data was provided and fall through
-                # to query logic
-                continue
-
-            if table:
-                if self.connection:
-                    table.to_sql(
-                        self.connection,
-                        table_name,
-                        overwrite=self.args.overwrite,
-                        create=not self.args.no_create,
-                        insert=self.args.insert and len(table.rows) > 0,
-                        prefixes=self.args.prefix,
-                        db_schema=self.args.db_schema,
-                        constraints=not self.args.no_constraints
-                    )
-
-                # Output SQL statements
-                else:
-                    statement = table.to_sql_create_statement(
-                        table_name,
-                        dialect=self.args.dialect,
-                        db_schema=self.args.db_schema,
-                        constraints=not self.args.no_constraints
-                    )
-
-                    self.output_file.write('%s\n' % statement)
-
         if self.connection:
             if self.args.query:
                 if os.path.exists(self.args.query):
