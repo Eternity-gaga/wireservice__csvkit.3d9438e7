@@ -319,7 +319,8 @@ class CSVStat(CSVKitUtility):
 
 
 def get_type(table, column_id, **kwargs):
-    return '%s' % table.columns[column_id].data_type.__class__.__name__
+    """Return the data type of the specified column."""
+    return table.columns[column_id].data_type.__name__.lower()
 
 
 def get_unique(table, column_id, **kwargs):
