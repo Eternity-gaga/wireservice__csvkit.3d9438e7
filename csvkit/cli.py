@@ -346,8 +346,6 @@ class CSVKitUtility(object):
         """
         if getattr(self.args, 'no_header_row', None):
             raise RequiredHeaderError('You cannot use --no-header-row with the -n or --names options.')
-
-        f = self.input_file
         output = self.output_file
 
         if getattr(self.args, 'zero_based', None):
@@ -356,7 +354,6 @@ class CSVKitUtility(object):
             start = 1
 
         rows = agate.csv.reader(f, **self.reader_kwargs)
-        column_names = next(rows)
 
         for i, c in enumerate(column_names, start):
             output.write('%3i: %s\n' % (i, c))
