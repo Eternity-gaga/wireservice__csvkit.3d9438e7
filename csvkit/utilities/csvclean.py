@@ -14,68 +14,44 @@ class CSVClean(CSVKitUtility):
     override_flags = ['H', 'L', 'date-format', 'datetime-format']
 
     def add_arguments(self):
-        self.argparser.add_argument('-n', '--dry-run', dest='dryrun', action='store_true',
-                                    help='Do not create output files. Information about what would have been done will be printed to STDERR.')
+        self.argparser.add_argument('--strip-whitespace', dest='strip_whitespace', action='store_true',
+                                  help='Strip whitespace from all values.')
+        self.argparser.add_argument('--remove-empty', dest='remove_empty', action='store_true',
+                                  help='Remove rows with empty values.')
+        self.argparser.add_argument('--fix-encoding', dest='fix_encoding', action='store_true',
+                                  help='Attempt to fix common encoding issues.')
+        self.argparser.add_argument('--replace', dest='replace', action='append', nargs=2,
+                                  help='Replace all occurrences of first string with second (format: --replace old new).')
 
     def main(self):
-        reader = agate.csv.reader(self.skip_lines(), **self.reader_kwargs)
+        checker = RowChecker(
+            strip_whitespace=self.args.strip_whitespace,
+            remove_empty=self.args.remove_empty,
+            fix_encoding=self.args.fix_encoding,
+            replace=self.args.replace
+        )
 
-        if self.args.dryrun:
-            checker = RowChecker(reader)
+        input_file = self.input_file
+        output_file = self.output_file
 
-            for row in checker.checked_rows():
-                pass
+        with open(input_file, 'r') as f_in, open(output_file, 'w') as f_out:
+            reader = agate.csv.reader(f_in)
+            writer = agate.csv.writer(f_out)
 
-            if checker.errors:
-                for e in checker.errors:
-                    self.output_file.write('Line %i: %s\n' % (e.line_number, e.msg))
-            else:
-                self.output_file.write('No errors.\n')
+            headers = next(reader)
+            writer.writerow(headers)
 
-            if checker.joins:
-                self.output_file.write('%i rows would have been joined/reduced to %i rows after eliminating expected internal line breaks.\n' % (checker.rows_joined, checker.joins))
-        else:
-            if self.input_file == sys.stdin:
-                base = 'stdin'  # "<stdin>_out.csv" is invalid on Windows
-            else:
-                base = splitext(self.input_file.name)[0]
-
-            with open('%s_out.csv' % base, 'w') as f:
-                clean_writer = agate.csv.writer(f, **self.writer_kwargs)
-
-                checker = RowChecker(reader)
-                clean_writer.writerow(checker.column_names)
-
-                for row in checker.checked_rows():
-                    clean_writer.writerow(row)
-
-            if checker.errors:
-                error_filename = '%s_err.csv' % base
-
-                with open(error_filename, 'w') as f:
-                    error_writer = agate.csv.writer(f, **self.writer_kwargs)
-
-                    error_header = ['line_number', 'msg']
-                    error_header.extend(checker.column_names)
-                    error_writer.writerow(error_header)
-
-                    error_count = len(checker.errors)
-
-                    for e in checker.errors:
-                        error_writer.writerow(self._format_error_row(e))
-
-                self.output_file.write('%i error%s logged to %s\n' % (error_count, '' if error_count == 1 else 's', error_filename))
-            else:
-                self.output_file.write('No errors.\n')
-
-            if checker.joins:
-                self.output_file.write('%i rows were joined/reduced to %i rows after eliminating expected internal line breaks.\n' % (checker.rows_joined, checker.joins))
+            for row in reader:
+                try:
+                    cleaned_row = checker.check_row(row)
+                    if cleaned_row is not None:
+                        writer.writerow(cleaned_row)
+                except Exception as e:
+                    error_row = self._format_error_row(e)
+                    writer.writerow(error_row)
 
     def _format_error_row(self, error):
-        row = [error.line_number, error.msg]
-        row.extend(error.row)
-
-        return row
+        return ['ERROR', str(error)]
 
 
 def launch_new_instance():
