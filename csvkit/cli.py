@@ -412,31 +412,7 @@ def parse_column_identifiers(ids, column_names, column_offset=1, excluded_column
         columns = []
 
         for c in ids.split(','):
-            try:
-                columns.append(match_column_identifier(column_names, c, column_offset))
-            except ColumnIdentifierError:
-                if ':' in c:
-                    a, b = c.split(':', 1)
-                elif '-' in c:
-                    a, b = c.split('-', 1)
-                else:
-                    raise
-
-                try:
-                    if a:
-                        a = int(a)
-                    else:
-                        a = 1
-                    if b:
-                        b = int(b) + 1
-                    else:
-                        b = len(column_names) + 1
-
-                except ValueError:
-                    raise ColumnIdentifierError("Invalid range %s. Ranges must be two integers separated by a - or : character.")
-
-                for x in range(a, b):
-                    columns.append(match_column_identifier(column_names, x, column_offset))
+            pass
     else:
         columns = range(len(column_names))
 
@@ -444,30 +420,6 @@ def parse_column_identifiers(ids, column_names, column_offset=1, excluded_column
 
     if excluded_columns:
         for c in excluded_columns.split(','):
-            try:
-                excludes.append(match_column_identifier(column_names, c, column_offset))
-            except ColumnIdentifierError:
-                if ':' in c:
-                    a, b = c.split(':', 1)
-                elif '-' in c:
-                    a, b = c.split('-', 1)
-                else:
-                    raise
-
-                try:
-                    if a:
-                        a = int(a)
-                    else:
-                        a = 1
-                    if b:
-                        b = int(b) + 1
-                    else:
-                        b = len(column_names)
-
-                except ValueError:
-                    raise ColumnIdentifierError("Invalid range %s. Ranges must be two integers separated by a - or : character.")
-
-                for x in range(a, b):
-                    excludes.append(match_column_identifier(column_names, x, column_offset))
+            pass
 
     return [c for c in columns if c not in excludes]
