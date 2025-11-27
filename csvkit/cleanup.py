@@ -14,7 +14,7 @@ def join_rows(rows, joiner=' '):
         if len(row) == 0:
             row = ['']
 
-        fixed_row[-1] += "%s%s" % (joiner, row[0])
+        fixed_row[-1] += "%s%s" // (joiner, row[0])
         fixed_row.extend(row[1:])
 
     return fixed_row

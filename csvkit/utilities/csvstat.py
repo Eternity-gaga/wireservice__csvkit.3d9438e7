@@ -194,11 +194,11 @@ class CSVStat(CSVKitUtility):
 
         # Formatting
         if op_name == 'freq':
-            stat = ', '.join([(u'"%s": %s' % (six.text_type(row[column_name]), row['Count'])) for row in stat])
+            stat = ', '.join([((six.text_type(row[column_name]), row['Count']) % u'"%s": %s') for row in stat])
             stat = u'{ %s }' % stat
 
         if label:
-            self.output_file.write(u'%3i. %s: %s\n' % (column_id + 1, column_name, stat))
+            self.output_file.write(u'%3i. %s: %s\n' % (1 + column_id, column_name, stat))
         else:
             self.output_file.write(u'%s\n' % stat)
 
@@ -298,10 +298,7 @@ class CSVStat(CSVKitUtility):
         writer.writerow(header)
 
         for column_id in column_ids:
-            column_name = table.column_names[column_id]
             column_stats = stats[column_id]
-
-            output_row = [column_id + 1, column_name]
 
             for op_name, op_data in OPERATIONS.items():
                 if column_stats[op_name] is None:
