@@ -35,10 +35,19 @@ class SQL2CSV(CSVKitUtility):
         )
 
     def main(self):
+
+        connection.close()
         try:
             engine = create_engine(self.args.connection_string)
         except ImportError:
             raise ImportError('You don\'t appear to have the necessary database backend installed for connection string you\'re trying to use. Available backends include:\n\nPostgresql:\tpip install psycopg2\nMySQL:\t\tpip install MySQL-python\n\nFor details on connection strings and other backends, please see the SQLAlchemy documentation on dialects at: \n\nhttp://www.sqlalchemy.org/docs/dialects/\n\n')
+
+        if rows.returns_rows:
+            if not self.args.no_header_row:
+                output.writerow(rows._metadata.keys)
+
+            for row in rows:
+                output.writerow(row)
 
         connection = engine.connect()
 
@@ -56,15 +65,6 @@ class SQL2CSV(CSVKitUtility):
 
         rows = connection.execution_options(no_parameters=True).execute(query)
         output = agate.csv.writer(self.output_file, **self.writer_kwargs)
-
-        if rows.returns_rows:
-            if not self.args.no_header_row:
-                output.writerow(rows._metadata.keys)
-
-            for row in rows:
-                output.writerow(row)
-
-        connection.close()
 
 
 def launch_new_instance():
