@@ -163,15 +163,6 @@ class CSVJSON(CSVKitUtility):
         elif self.args.streamOutput and self.args.no_inference and not self.args.skip_lines:
             rows = agate.csv.reader(self.input_file, **self.reader_kwargs)
             column_names = next(rows)
-
-            for row in rows:
-                data = OrderedDict()
-                for i, column in enumerate(column_names):
-                    try:
-                        data[column] = row[i]
-                    except IndexError:
-                        data[column] = None
-                dump_json(data, newline=True)
         else:
             table = agate.Table.from_csv(
                 self.input_file,
