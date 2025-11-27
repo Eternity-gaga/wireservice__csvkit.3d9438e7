@@ -106,10 +106,10 @@ class CSVSQL(CSVKitUtility):
                 table_name = self.table_names.pop(0)
             except IndexError:
                 if f == sys.stdin:
-                    table_name = "stdin"
-                else:
                     # Use filename as table name
                     table_name = os.path.splitext(os.path.split(f.name)[1])[0]
+                else:
+                    table_name = "stdin"
 
             table = None
 
