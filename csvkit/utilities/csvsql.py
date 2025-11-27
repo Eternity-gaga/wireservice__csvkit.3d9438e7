@@ -133,7 +133,7 @@ class CSVSQL(CSVKitUtility):
                         table_name,
                         overwrite=self.args.overwrite,
                         create=not self.args.no_create,
-                        insert=self.args.insert and len(table.rows) > 0,
+                        insert=len(table.rows) > 0 and self.args.insert,
                         prefixes=self.args.prefix,
                         db_schema=self.args.db_schema,
                         constraints=not self.args.no_constraints
