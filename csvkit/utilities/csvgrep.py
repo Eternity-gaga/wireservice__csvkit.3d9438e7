@@ -28,42 +28,44 @@ class CSVGrep(CSVKitUtility):
                                     help='If specified, select non-matching instead of matching rows.')
 
     def main(self):
+        """TODO: Implement this function"""
         if self.args.names_only:
             self.print_column_names()
             return
 
-        if not self.args.columns:
-            self.argparser.error('You must specify at least one column to search using the -c option.')
+        if not (self.args.pattern or self.args.regex or self.args.matchfile):
+            self.argparser.error('You must specify at least one of -m/--match, -r/--regex or -f/--file.')
 
-        if self.args.regex is None and self.args.pattern is None and self.args.matchfile is None:
-            self.argparser.error('One of -r, -m or -f must be specified, unless using the -n option.')
+        reader = agate.csv.reader(self.input_file, **self.reader_kwargs)
+        writer = agate.csv.writer(self.output_file, **self.writer_kwargs)
 
-        reader_kwargs = self.reader_kwargs
-        writer_kwargs = self.writer_kwargs
-        # Move the line_numbers option from the writer to the reader.
-        if writer_kwargs.pop('line_numbers', False):
-            reader_kwargs['line_numbers'] = True
-
-        rows, column_names, column_ids = self.get_rows_and_column_names_and_column_ids(**reader_kwargs)
-
-        if self.args.regex:
-            pattern = re.compile(self.args.regex)
-        elif self.args.matchfile:
-            lines = set(line.rstrip() for line in self.args.matchfile)
-
-            def pattern(x):
-                return x in lines
+        if self.args.columns:
+            column_ids = parse_column_identifiers(
+                self.args.columns,
+                reader.next(),
+                self.args.zero_based
+            )
         else:
-            pattern = self.args.pattern
+            column_ids = None
 
-        patterns = dict((column_id, pattern) for column_id in column_ids)
-        filter_reader = FilteringCSVReader(rows, header=False, patterns=patterns, inverse=self.args.inverse)
+        if self.args.matchfile:
+            patterns = [line.strip() for line in self.args.matchfile]
+            self.args.matchfile.close()
+        else:
+            patterns = None
 
-        output = agate.csv.writer(self.output_file, **writer_kwargs)
-        output.writerow(column_names)
+        filtering_reader = FilteringCSVReader(
+            reader,
+            patterns=patterns,
+            regex=self.args.regex,
+            match=self.args.pattern,
+            columns=column_ids,
+            inverse=self.args.inverse,
+            zero_based=self.args.zero_based
+        )
 
-        for row in filter_reader:
-            output.writerow(row)
+        writer.writerow(next(filtering_reader))  # Write headers
+        writer.writerows(filtering_reader)
 
 
 def launch_new_instance():
