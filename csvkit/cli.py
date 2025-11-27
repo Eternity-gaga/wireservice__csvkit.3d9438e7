@@ -200,32 +200,23 @@ class CSVKitUtility(object):
         """
         Open the input file specified on the command line.
         """
+        if path is None:
+            if six.PY2:
+                return LazyFile(lambda: codecs.getreader(self.args.encoding)(sys.stdin))
+            return LazyFile(lambda: sys.stdin)
+
+        _, ext = os.path.splitext(path)
+
+        if ext == '.gz':
+            opener = lambda: gzip.open(path, 'rb')
+        elif ext == '.bz2':
+            opener = lambda: bz2.open(path, 'rb')
+        else:
+            opener = lambda: open(path, 'rb')
+
         if six.PY2:
-            mode = 'rb'
-            kwargs = {}
-        else:
-            mode = 'rt'
-            kwargs = {'encoding': self.args.encoding}
-
-        if not path or path == '-':
-            if self.buffers_input:
-                f = six.StringIO(sys.stdin.read())
-            else:
-                f = sys.stdin
-        else:
-            (_, extension) = os.path.splitext(path)
-
-            if extension == '.gz':
-                f = LazyFile(gzip.open, path, mode, **kwargs)
-            elif extension == '.bz2':
-                if six.PY2:
-                    f = LazyFile(bz2.BZ2File, path, mode, **kwargs)
-                else:
-                    f = LazyFile(bz2.open, path, mode, **kwargs)
-            else:
-                f = LazyFile(open, path, mode, **kwargs)
-
-        return f
+            return LazyFile(lambda: codecs.getreader(self.args.encoding)(opener()))
+        return LazyFile(lambda: codecs.getreader(self.args.encoding)(opener()))
 
     def _extract_csv_reader_kwargs(self):
         """
