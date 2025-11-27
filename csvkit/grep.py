@@ -46,9 +46,6 @@ class FilteringCSVReader(six.Iterator):
         self.inverse = inverse
         self.patterns = standardize_patterns(self.column_names, patterns)
 
-    def __iter__(self):
-        return self
-
     def __next__(self):
         if self.column_names and not self.returned_header:
             self.returned_header = True
@@ -79,7 +76,7 @@ class FilteringCSVReader(six.Iterator):
         if self.any_match:
             return self.inverse  # False
         else:
-            return not self.inverse  # True
+            return not self.inverse
 
 
 def standardize_patterns(column_names, patterns):
