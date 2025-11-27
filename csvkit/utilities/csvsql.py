@@ -86,8 +86,6 @@ class CSVSQL(CSVKitUtility):
         try:
             self._failsafe_main()
         finally:
-            for f in self.input_files:
-                f.close()
 
             if self.connection:
                 self.connection.close()
