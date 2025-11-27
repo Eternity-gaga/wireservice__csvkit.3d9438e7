@@ -61,7 +61,7 @@ OPERATIONS = OrderedDict([
 ])
 
 
-class CSVStat(CSVKitUtility):
+class CSVStat():
     description = 'Print descriptive statistics for each column in a CSV file.'
     override_flags = ['l', 'L', 'date-format', 'datetime-format']
 
