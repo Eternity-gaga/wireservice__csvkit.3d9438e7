@@ -141,6 +141,7 @@ class In2CSV(CSVKitUtility):
 
 
 def launch_new_instance():
+    """Launch the in2csv utility as a command-line application."""
     utility = In2CSV()
     utility.run()
 
