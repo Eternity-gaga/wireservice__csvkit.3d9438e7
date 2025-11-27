@@ -13,20 +13,6 @@ class CSVGrep(CSVKitUtility):
     description = 'Search CSV files. Like the Unix "grep" command, but for tabular data.'
     override_flags = ['L', 'date-format', 'datetime-format']
 
-    def add_arguments(self):
-        self.argparser.add_argument('-n', '--names', dest='names_only', action='store_true',
-                                    help='Display column names and indices from the input CSV and exit.')
-        self.argparser.add_argument('-c', '--columns', dest='columns',
-                                    help='A comma separated list of column indices or names to be searched.')
-        self.argparser.add_argument('-m', '--match', dest="pattern", action='store',
-                                    help='The string to search for.')
-        self.argparser.add_argument('-r', '--regex', dest='regex', action='store',
-                                    help='If specified, must be followed by a regular expression which will be tested against the specified columns.')
-        self.argparser.add_argument('-f', '--file', dest='matchfile', type=FileType('r'), action='store',
-                                    help='If specified, must be the path to a file. For each tested row, if any line in the file (stripped of line separators) is an exact match for the cell value, the row will pass.')
-        self.argparser.add_argument('-i', '--invert-match', dest='inverse', action='store_true',
-                                    help='If specified, select non-matching instead of matching rows.')
-
     def main(self):
         if self.args.names_only:
             self.print_column_names()
@@ -64,6 +50,20 @@ class CSVGrep(CSVKitUtility):
 
         for row in filter_reader:
             output.writerow(row)
+
+    def add_arguments(self):
+        self.argparser.add_argument('-n', '--names', dest='names_only', action='store_true',
+                                    help='Display column names and indices from the input CSV and exit.')
+        self.argparser.add_argument('-c', '--columns', dest='columns',
+                                    help='A comma separated list of column indices or names to be searched.')
+        self.argparser.add_argument('-m', '--match', dest="pattern", action='store',
+                                    help='The string to search for.')
+        self.argparser.add_argument('-r', '--regex', dest='regex', action='store',
+                                    help='If specified, must be followed by a regular expression which will be tested against the specified columns.')
+        self.argparser.add_argument('-f', '--file', dest='matchfile', type=FileType('r'), action='store',
+                                    help='If specified, must be the path to a file. For each tested row, if any line in the file (stripped of line separators) is an exact match for the cell value, the row will pass.')
+        self.argparser.add_argument('-i', '--invert-match', dest='inverse', action='store_true',
+                                    help='If specified, select non-matching instead of matching rows.')
 
 
 def launch_new_instance():
