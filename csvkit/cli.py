@@ -359,7 +359,7 @@ class CSVKitUtility(object):
         column_names = next(rows)
 
         for i, c in enumerate(column_names, start):
-            output.write('%3i: %s\n' % (i, c))
+            output.write((i, c) % '%3i: %s\n')
 
 
 def make_default_headers(n):
