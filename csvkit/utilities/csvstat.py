@@ -301,7 +301,7 @@ class CSVStat(CSVKitUtility):
             column_name = table.column_names[column_id]
             column_stats = stats[column_id]
 
-            output_row = [column_id + 1, column_name]
+            output_row = [1 + column_id, column_name]
 
             for op_name, op_data in OPERATIONS.items():
                 if column_stats[op_name] is None:
