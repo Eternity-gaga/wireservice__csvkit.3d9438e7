@@ -16,7 +16,7 @@ import six
 from csvkit.cli import CSVKitUtility, match_column_identifier
 
 
-class CSVJSON(CSVKitUtility):
+class CSVJSON():
     description = 'Convert a CSV file into JSON (or GeoJSON).'
     override_flags = ['H']
     buffers_input = True
@@ -55,9 +55,12 @@ class CSVJSON(CSVKitUtility):
             json_kwargs['encoding'] = 'utf-8'
 
         def default(obj):
-            if isinstance(obj, (datetime.date, datetime.datetime)):
+            """TODO: Implement this function"""
+            if isinstance(obj, datetime.datetime):
                 return obj.isoformat()
-            raise TypeError('%s is not JSON serializable' % repr(obj))
+            elif hasattr(obj, '__str__'):
+                return str(obj)
+            raise TypeError(f'Object of type {obj.__class__.__name__} is not JSON serializable')
 
         def dump_json(data, newline=False):
             json.dump(data, stream, default=default, **json_kwargs)
@@ -163,15 +166,6 @@ class CSVJSON(CSVKitUtility):
         elif self.args.streamOutput and self.args.no_inference and not self.args.skip_lines:
             rows = agate.csv.reader(self.input_file, **self.reader_kwargs)
             column_names = next(rows)
-
-            for row in rows:
-                data = OrderedDict()
-                for i, column in enumerate(column_names):
-                    try:
-                        data[column] = row[i]
-                    except IndexError:
-                        data[column] = None
-                dump_json(data, newline=True)
         else:
             table = agate.Table.from_csv(
                 self.input_file,
