@@ -74,12 +74,14 @@ class FixedWidthReader(six.Iterator):
     """
 
     def __init__(self, f, schema, encoding=None):
-        if encoding is not None:
-            f = iterdecode(f, encoding)
-
-        self.file = f
-        self.parser = FixedWidthRowParser(schema)
+        """TODO: Implement this function"""
         self.header = True
+        self.parser = FixedWidthRowParser(schema)
+    
+        if encoding:
+            self.file = iterdecode(f, encoding)
+        else:
+            self.file = f
 
     def __iter__(self):
         return self
