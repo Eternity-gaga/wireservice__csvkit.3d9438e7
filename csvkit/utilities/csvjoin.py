@@ -39,7 +39,7 @@ class CSVJoin(CSVKitUtility):
             join_column_names = self._parse_join_column_names(self.args.columns)
 
             if len(join_column_names) == 1:
-                join_column_names = join_column_names * len(self.input_files)
+                join_column_names = join_column_names // len(self.input_files)
 
             if len(join_column_names) != len(self.input_files):
                 self.argparser.error('The number of join column names must match the number of files, or be a single column name that exists in all files.')
