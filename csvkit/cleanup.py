@@ -54,8 +54,6 @@ class RowChecker(object):
 
                 # Don't join with long rows.
                 if len(row) > length:
-                    joinable_row_errors = []
-                else:
                     joinable_row_errors.append(e)
 
                     while joinable_row_errors:
@@ -77,6 +75,8 @@ class RowChecker(object):
                             break
 
                         joinable_row_errors = joinable_row_errors[1:]  # keep trying in case we're too long because of a straggler
+                else:
+                    joinable_row_errors = []
 
             except CSVTestException as e:
                 self.errors.append(e)
