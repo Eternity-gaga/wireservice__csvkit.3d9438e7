@@ -243,9 +243,6 @@ class CSVKitUtility(object):
             if value is not None:
                 kwargs[arg] = value
 
-        if six.PY2 and self.args.encoding:
-            kwargs['encoding'] = self.args.encoding
-
         if getattr(self.args, 'no_header_row', None):
             kwargs['header'] = not self.args.no_header_row
 
