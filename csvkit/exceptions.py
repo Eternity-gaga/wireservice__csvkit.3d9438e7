@@ -7,12 +7,16 @@ class CustomException(Exception):
     """
 
     def __init__(self, msg):
+        """Initialize the exception with the given error message."""
         self.msg = msg
+        super(CustomException, self).__init__(msg)
 
     def __unicode__(self):
+        """Return unicode representation of the error message."""
         return self.msg
 
     def __str__(self):
+        """Return string representation of the error message."""
         return self.msg
 
 
