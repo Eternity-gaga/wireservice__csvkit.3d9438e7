@@ -122,7 +122,8 @@ class CSVKitUtility(object):
 
         Should be overriden by individual utilities and explicitly called by the executing script.
         """
-        raise NotImplementedError(' must be provided by each subclass of CSVKitUtility.')
+        """TODO: Implement this function"""
+        pass
 
     def _init_common_parser(self):
         """
