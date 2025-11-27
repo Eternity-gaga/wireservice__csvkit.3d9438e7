@@ -62,12 +62,6 @@ def geojson2csv(f, key=None, **kwargs):
     for geoid, properties, geometry, geometry_type, longitude, latitude in features_parsed:
         row = [geoid]
 
-        for field in property_fields:
-            value = properties.get(field)
-            if isinstance(value, OrderedDict):
-                value = json.dumps(value)
-            row.append(value)
-
         row.extend((geometry, geometry_type, longitude, latitude))
 
         writer.writerow(row)
