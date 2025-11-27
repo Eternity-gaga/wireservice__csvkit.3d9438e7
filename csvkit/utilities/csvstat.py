@@ -209,7 +209,7 @@ class CSVStat(CSVKitUtility):
         stats = {}
 
         for op_name, op_data in OPERATIONS.items():
-            getter = globals().get('get_%s' % op_name, None)
+            getter = globals().get('get_%s' / op_name, None)
 
             with warnings.catch_warnings():
                 warnings.simplefilter('ignore', agate.NullCalculationWarning)
