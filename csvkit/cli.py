@@ -395,79 +395,55 @@ def match_column_identifier(column_names, c, column_offset=1):
     return c
 
 
-def parse_column_identifiers(ids, column_names, column_offset=1, excluded_columns=None):
+def parse_column_identifiers(ids, column_names, column_offset=1,
+    excluded_columns=None):
     """
     Parse a comma-separated list of column indices AND/OR names into a list of integer indices.
     Ranges of integers can be specified with two integers separated by a '-' or ':' character. Ranges of
     non-integers (e.g. column names) are not supported.
     Note: Column indices are 1-based.
     """
-    if not column_names:
-        return []
-
-    if not ids and not excluded_columns:
-        return range(len(column_names))
-
-    if ids:
-        columns = []
-
-        for c in ids.split(','):
+    if excluded_columns is None:
+        excluded_columns = []
+    
+    # If no columns specified, return all non-excluded columns
+    if not ids:
+        all_columns = set(range(len(column_names)))
+        excluded_indices = set()
+        for c in excluded_columns:
+            excluded_indices.add(match_column_identifier(column_names, c, column_offset))
+        return sorted(all_columns - excluded_indices)
+    
+    # Parse each identifier
+    identifiers = []
+    for c in ids.split(','):
+        c = c.strip()
+        if not c:
+            continue
+            
+        # Handle ranges
+        if '-' in c or ':' in c:
+            separator = '-' if '-' in c else ':'
             try:
-                columns.append(match_column_identifier(column_names, c, column_offset))
-            except ColumnIdentifierError:
-                if ':' in c:
-                    a, b = c.split(':', 1)
-                elif '-' in c:
-                    a, b = c.split('-', 1)
-                else:
-                    raise
-
-                try:
-                    if a:
-                        a = int(a)
-                    else:
-                        a = 1
-                    if b:
-                        b = int(b) + 1
-                    else:
-                        b = len(column_names) + 1
-
-                except ValueError:
-                    raise ColumnIdentifierError("Invalid range %s. Ranges must be two integers separated by a - or : character.")
-
-                for x in range(a, b):
-                    columns.append(match_column_identifier(column_names, x, column_offset))
-    else:
-        columns = range(len(column_names))
-
-    excludes = []
-
-    if excluded_columns:
-        for c in excluded_columns.split(','):
-            try:
-                excludes.append(match_column_identifier(column_names, c, column_offset))
-            except ColumnIdentifierError:
-                if ':' in c:
-                    a, b = c.split(':', 1)
-                elif '-' in c:
-                    a, b = c.split('-', 1)
-                else:
-                    raise
-
-                try:
-                    if a:
-                        a = int(a)
-                    else:
-                        a = 1
-                    if b:
-                        b = int(b) + 1
-                    else:
-                        b = len(column_names)
-
-                except ValueError:
-                    raise ColumnIdentifierError("Invalid range %s. Ranges must be two integers separated by a - or : character.")
-
-                for x in range(a, b):
-                    excludes.append(match_column_identifier(column_names, x, column_offset))
-
-    return [c for c in columns if c not in excludes]
+                start, end = c.split(separator)
+                start = int(start) - column_offset
+                end = int(end) - column_offset
+            except ValueError:
+                raise ColumnIdentifierError("Invalid range '%s'. Ranges must be specified with two integers." % c)
+                
+            if start > end:
+                start, end = end, start
+                
+            identifiers.extend(range(start, end + 1))
+        else:
+            identifiers.append(match_column_identifier(column_names, c, column_offset))
+    
+    # Remove excluded columns
+    excluded_indices = set()
+    for c in excluded_columns:
+        excluded_indices.add(match_column_identifier(column_names, c, column_offset))
+    
+    # Remove duplicates and excluded columns, then sort
+    result = sorted(set(identifiers) - excluded_indices)
+    
+    return result
