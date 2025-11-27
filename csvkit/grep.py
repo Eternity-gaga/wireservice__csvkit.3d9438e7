@@ -89,24 +89,33 @@ def standardize_patterns(column_names, patterns):
     If patterns is a dictionary and any of its keys are values in column_names, the returned dictionary will
     have those keys replaced with the integer position of that value in column_names
     """
-    try:
-        # Dictionary of patterns
-        patterns = dict((k, pattern_as_function(v)) for k, v in patterns.items() if v)
-        if not column_names:
-            return patterns
-        p2 = {}
-        for k in patterns:
-            if k in column_names:
-                idx = column_names.index(k)
-                if idx in patterns:
-                    raise ColumnIdentifierError("Column %s has index %i which already has a pattern." % (k, idx))
-                p2[idx] = patterns[k]
+    standardized = {}
+    
+    if patterns is None:
+        return standardized
+        
+    if isinstance(patterns, dict):
+        for key, pattern in patterns.items():
+            if pattern is None or pattern == '':
+                continue
+                
+            if isinstance(key, six.string_types) and column_names:
+                try:
+                    idx = column_names.index(key)
+                except ValueError:
+                    raise ColumnIdentifierError(key)
             else:
-                p2[k] = patterns[k]
-        return p2
-    except AttributeError:
-        # Sequence of patterns
-        return dict((i, pattern_as_function(x)) for i, x in enumerate(patterns))
+                idx = key
+                
+            standardized[idx] = pattern_as_function(pattern)
+    else:
+        # Assume patterns is a sequence
+        for idx, pattern in enumerate(patterns):
+            if pattern is None or pattern == '':
+                continue
+            standardized[idx] = pattern_as_function(pattern)
+            
+    return standardized
 
 
 def pattern_as_function(obj):
