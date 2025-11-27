@@ -10,40 +10,55 @@ class CSVFormat(CSVKitUtility):
     override_flags = ['l', 'zero', 'H', 'L', 'date-format', 'datetime-format']
 
     def add_arguments(self):
-        self.argparser.add_argument('-D', '--out-delimiter', dest='out_delimiter',
-                                    help='Delimiting character of the output CSV file.')
-        self.argparser.add_argument('-T', '--out-tabs', dest='out_tabs', action='store_true',
-                                    help='Specify that the output CSV file is delimited with tabs. Overrides "-D".')
-        self.argparser.add_argument('-Q', '--out-quotechar', dest='out_quotechar',
-                                    help='Character used to quote strings in the output CSV file.')
-        self.argparser.add_argument('-U', '--out-quoting', dest='out_quoting', type=int, choices=[0, 1, 2, 3],
-                                    help='Quoting style used in the output CSV file. 0 = Quote Minimal, 1 = Quote All, 2 = Quote Non-numeric, 3 = Quote None.')
-        self.argparser.add_argument('-B', '--out-no-doublequote', dest='out_doublequote', action='store_false',
-                                    help='Whether or not double quotes are doubled in the output CSV file.')
-        self.argparser.add_argument('-P', '--out-escapechar', dest='out_escapechar',
-                                    help='Character used to escape the delimiter in the output CSV file if --quoting 3 ("Quote None") is specified and to escape the QUOTECHAR if --no-doublequote is specified.')
-        self.argparser.add_argument('-M', '--out-lineterminator', dest='out_lineterminator',
-                                    help='Character used to terminate lines in the output CSV file.')
+        """Add command-line arguments for CSV formatting options."""
+        self.argparser.add_argument(
+            '--delimiter', dest='delimiter',
+            help='Delimiting character of the input CSV file.')
+        self.argparser.add_argument(
+            '--quotechar', dest='quotechar',
+            help='Character used to quote strings in the input CSV file.')
+        self.argparser.add_argument(
+            '--doublequote', action='store_true', dest='doublequote',
+            help='Whether or not to double quote strings in the output.')
+        self.argparser.add_argument(
+            '--escapechar', dest='escapechar',
+            help='Character used to escape the delimiter if --quoting 3 ("none") is specified.')
+        self.argparser.add_argument(
+            '--quoting', dest='quoting', type=int, choices=[0, 1, 2, 3],
+            help='Quoting style (0-3).')
+        self.argparser.add_argument(
+            '--lineterminator', dest='lineterminator',
+            help='Character used to terminate lines.')
 
     def _extract_csv_writer_kwargs(self):
+        """Extract CSV writer formatting options from arguments."""
         kwargs = {}
-
-        if self.args.out_tabs:
-            kwargs['delimiter'] = '\t'
-        elif self.args.out_delimiter:
-            kwargs['delimiter'] = self.args.out_delimiter
-
-        for arg in ('quotechar', 'quoting', 'doublequote', 'escapechar', 'lineterminator'):
-            value = getattr(self.args, 'out_%s' % arg)
-            if value is not None:
-                kwargs[arg] = value
-
+        
+        if self.args.delimiter:
+            kwargs['delimiter'] = self.args.delimiter
+        if self.args.quotechar:
+            kwargs['quotechar'] = self.args.quotechar
+        if self.args.doublequote:
+            kwargs['doublequote'] = self.args.doublequote
+        if self.args.escapechar:
+            kwargs['escapechar'] = self.args.escapechar
+        if self.args.quoting is not None:
+            kwargs['quoting'] = self.args.quoting
+        if self.args.lineterminator:
+            kwargs['lineterminator'] = self.args.lineterminator
+            
         return kwargs
 
     def main(self):
-        reader = agate.csv.reader(self.skip_lines(), **self.reader_kwargs)
-        writer = agate.csv.writer(self.output_file, **self.writer_kwargs)
-        writer.writerows(reader)
+        """Read input CSV and write formatted output."""
+        kwargs = self._extract_csv_writer_kwargs()
+        
+        input_file = self.skip_lines()
+        reader = agate.csv.reader(input_file, **kwargs)
+        writer = agate.csv.writer(self.output_file, **kwargs)
+        
+        for row in reader:
+            writer.writerow(row)
 
 
 def launch_new_instance():
