@@ -323,7 +323,8 @@ def get_type(table, column_id, **kwargs):
 
 
 def get_unique(table, column_id, **kwargs):
-    return len(table.columns[column_id].values_distinct())
+    """Return the count of unique values in the specified column."""
+    return len(table.columns[column_id].distinct())
 
 
 def get_freq(table, column_id, freq_count=5, **kwargs):
