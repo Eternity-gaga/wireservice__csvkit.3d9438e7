@@ -10,16 +10,39 @@ class CSVSort(CSVKitUtility):
     buffers_input = True
 
     def add_arguments(self):
-        self.argparser.add_argument('-n', '--names', dest='names_only', action='store_true',
-                                    help='Display column names and indices from the input CSV and exit.')
-        self.argparser.add_argument('-c', '--columns', dest='columns',
-                                    help='A comma separated list of column indices or names to sort by. Defaults to all columns.')
-        self.argparser.add_argument('-r', '--reverse', dest='reverse', action='store_true',
-                                    help='Sort in descending order.')
-        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
-                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
-        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
-                                    help='Disable type inference when parsing the input.')
+        """TODO: Implement this function"""
+        self.argparser.add_argument(
+            '-n', '--names-only',
+            dest='names_only',
+            action='store_true',
+            help='Display column names and indices from the input CSV and exit.'
+        )
+        self.argparser.add_argument(
+            '-c', '--columns',
+            dest='columns',
+            type=str,
+            help='A comma separated list of column indices, names or ranges to sort by, e.g. "1,id,3-5". Defaults to all columns.'
+        )
+        self.argparser.add_argument(
+            '-r', '--reverse',
+            dest='reverse',
+            action='store_true',
+            help='Sort in descending order.'
+        )
+        self.argparser.add_argument(
+            '--skip-lines',
+            dest='skip_lines',
+            type=int,
+            default=0,
+            help='The number of lines to skip at the beginning of the input file.'
+        )
+        self.argparser.add_argument(
+            '--sniff-limit',
+            dest='sniff_limit',
+            type=int,
+            default=None,
+            help='Limit CSV dialect sniffing to the specified number of bytes.'
+        )
 
     def main(self):
         if self.args.names_only:
