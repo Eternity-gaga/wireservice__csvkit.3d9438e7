@@ -108,17 +108,8 @@ class CSVStat(CSVKitUtility):
 
         operations = [op for op in OPERATIONS.keys() if getattr(self.args, op + '_only')]
 
-        if len(operations) > 1:
-            self.argparser.error('Only one operation argument may be specified (--mean, --median, etc).')
-
         if operations and self.args.csv_output:
             self.argparser.error('You may not specify --csv and an operation (--mean, --median, etc) at the same time.')
-
-        if operations and self.args.count_only:
-            self.argparser.error('You may not specify --count and an operation (--mean, --median, etc) at the same time.')
-
-        if six.PY2:
-            self.output_file = codecs.getwriter('utf-8')(self.output_file)
 
         if self.args.count_only:
             count = len(list(agate.csv.reader(self.input_file)))
