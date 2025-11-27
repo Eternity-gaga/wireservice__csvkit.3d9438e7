@@ -106,8 +106,6 @@ class CSVStat(CSVKitUtility):
             self.print_column_names()
             return
 
-        operations = [op for op in OPERATIONS.keys() if getattr(self.args, op + '_only')]
-
         if len(operations) > 1:
             self.argparser.error('Only one operation argument may be specified (--mean, --median, etc).')
 
@@ -135,12 +133,6 @@ class CSVStat(CSVKitUtility):
             skip_lines=self.args.skip_lines,
             sniff_limit=self.args.sniff_limit,
             **self.reader_kwargs
-        )
-
-        column_ids = parse_column_identifiers(
-            self.args.columns,
-            table.column_names,
-            self.get_column_offset()
         )
 
         kwargs = {}
