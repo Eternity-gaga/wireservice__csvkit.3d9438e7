@@ -26,18 +26,29 @@ class CSVFormat(CSVKitUtility):
                                     help='Character used to terminate lines in the output CSV file.')
 
     def _extract_csv_writer_kwargs(self):
+        """TODO: Implement this function"""
         kwargs = {}
-
+    
         if self.args.out_tabs:
             kwargs['delimiter'] = '\t'
         elif self.args.out_delimiter:
             kwargs['delimiter'] = self.args.out_delimiter
-
-        for arg in ('quotechar', 'quoting', 'doublequote', 'escapechar', 'lineterminator'):
-            value = getattr(self.args, 'out_%s' % arg)
-            if value is not None:
-                kwargs[arg] = value
-
+    
+        if self.args.out_quotechar:
+            kwargs['quotechar'] = self.args.out_quotechar
+    
+        if self.args.out_quoting is not None:
+            kwargs['quoting'] = self.args.out_quoting
+    
+        if self.args.out_doublequote is not None:
+            kwargs['doublequote'] = self.args.out_doublequote
+    
+        if self.args.out_escapechar:
+            kwargs['escapechar'] = self.args.out_escapechar
+    
+        if self.args.out_lineterminator:
+            kwargs['lineterminator'] = self.args.out_lineterminator
+    
         return kwargs
 
     def main(self):
