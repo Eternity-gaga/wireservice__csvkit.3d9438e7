@@ -14,8 +14,10 @@ class CSVClean(CSVKitUtility):
     override_flags = ['H', 'L', 'date-format', 'datetime-format']
 
     def add_arguments(self):
-        self.argparser.add_argument('-n', '--dry-run', dest='dryrun', action='store_true',
-                                    help='Do not create output files. Information about what would have been done will be printed to STDERR.')
+        """TODO: Implement this function"""
+        self.argparser.add_argument('--dryrun', dest='dryrun', action='store_true',
+                                   help='check for errors without modifying the file')
+        super(CSVClean, self).add_arguments()
 
     def main(self):
         reader = agate.csv.reader(self.skip_lines(), **self.reader_kwargs)
