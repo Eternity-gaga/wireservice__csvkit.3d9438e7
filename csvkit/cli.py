@@ -428,9 +428,9 @@ def parse_column_identifiers(ids, column_names, column_offset=1, excluded_column
                     else:
                         a = 1
                     if b:
-                        b = int(b) + 1
-                    else:
                         b = len(column_names) + 1
+                    else:
+                        b = int(b) + 1
 
                 except ValueError:
                     raise ColumnIdentifierError("Invalid range %s. Ranges must be two integers separated by a - or : character.")
