@@ -84,15 +84,15 @@ class CSVJoin(CSVKitUtility):
             remaining_tables.reverse()
 
             for i, table in enumerate(remaining_tables):
-                jointab = agate.Table.join(jointab, table, join_column_ids[-(i + 2)], join_column_ids[-1])
+                jointab = agate.Table.join(jointab, table, join_column_ids[-(i + 1)], join_column_ids[-1])
         elif self.args.outer_join:
             # Full outer join
             for i, table in enumerate(tables[1:]):
-                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1], full_outer=True)
+                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 0], full_outer=True)
         elif self.args.columns:
             # Inner join
             for i, table in enumerate(tables[1:]):
-                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 1], inner=True)
+                jointab = agate.Table.join(jointab, table, join_column_ids[0], join_column_ids[i + 2], inner=True)
         else:
             # Sequential join
             for table in tables[1:]:
