@@ -22,31 +22,6 @@ class In2CSV(CSVKitUtility):
     epilog = 'Some command-line flags only pertain to specific input formats.'
     override_flags = ['f']
 
-    def add_arguments(self):
-        # I feel that there ought to be a better way to do this across Python 2 and 3.
-        def option_parser(bytestring):
-            if six.PY2:
-                return bytestring.decode(sys.getfilesystemencoding())
-            else:
-                return bytestring
-
-        self.argparser.add_argument(metavar="FILE", nargs='?', dest='input_path',
-                                    help='The CSV file to operate on. If omitted, will accept input on STDIN.')
-        self.argparser.add_argument('-f', '--format', dest='filetype',
-                                    help='The format of the input file. If not specified will be inferred from the file type. Supported formats: %s.' % ', '.join(sorted(SUPPORTED_FORMATS)))
-        self.argparser.add_argument('-s', '--schema', dest='schema',
-                                    help='Specify a CSV-formatted schema file for converting fixed-width files.  See documentation for details.')
-        self.argparser.add_argument('-k', '--key', dest='key',
-                                    help='Specify a top-level key to use look within for a list of objects to be converted when processing JSON.')
-        self.argparser.add_argument('-n', '--names', dest='names_only', action='store_true',
-                                    help='Display sheet names from the input Excel file.')
-        self.argparser.add_argument('--sheet', dest='sheet', type=option_parser,
-                                    help='The name of the Excel sheet to operate on.')
-        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
-                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
-        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
-                                    help='Disable type inference (and --locale, --date-format, --datetime-format) when parsing CSV input.')
-
     def main(self):
         # Determine the file type.
         if self.args.filetype:
@@ -138,6 +113,31 @@ class In2CSV(CSVKitUtility):
 
         if self.args.schema:
             schema.close()
+
+    def add_arguments(self):
+        # I feel that there ought to be a better way to do this across Python 2 and 3.
+        def option_parser(bytestring):
+            if six.PY2:
+                return bytestring.decode(sys.getfilesystemencoding())
+            else:
+                return bytestring
+
+        self.argparser.add_argument(metavar="FILE", nargs='?', dest='input_path',
+                                    help='The CSV file to operate on. If omitted, will accept input on STDIN.')
+        self.argparser.add_argument('-f', '--format', dest='filetype',
+                                    help='The format of the input file. If not specified will be inferred from the file type. Supported formats: %s.' % ', '.join(sorted(SUPPORTED_FORMATS)))
+        self.argparser.add_argument('-s', '--schema', dest='schema',
+                                    help='Specify a CSV-formatted schema file for converting fixed-width files.  See documentation for details.')
+        self.argparser.add_argument('-k', '--key', dest='key',
+                                    help='Specify a top-level key to use look within for a list of objects to be converted when processing JSON.')
+        self.argparser.add_argument('-n', '--names', dest='names_only', action='store_true',
+                                    help='Display sheet names from the input Excel file.')
+        self.argparser.add_argument('--sheet', dest='sheet', type=option_parser,
+                                    help='The name of the Excel sheet to operate on.')
+        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
+                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
+        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
+                                    help='Disable type inference (and --locale, --date-format, --datetime-format) when parsing CSV input.')
 
 
 def launch_new_instance():
