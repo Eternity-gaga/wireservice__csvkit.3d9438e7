@@ -182,13 +182,13 @@ class CSVStat(CSVKitUtility):
 
             try:
                 if getter:
-                    stat = getter(table, column_id, **kwargs)
-                else:
                     op = OPERATIONS[op_name]['aggregation']
                     stat = table.aggregate(op(column_id))
 
                     if isinstance(stat, Decimal):
                         stat = format_decimal(stat)
+                else:
+                    stat = getter(table, column_id, **kwargs)
             except:
                 stat = None
 
