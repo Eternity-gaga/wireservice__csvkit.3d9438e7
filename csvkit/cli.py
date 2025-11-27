@@ -238,11 +238,6 @@ class CSVKitUtility(object):
         elif self.args.delimiter:
             kwargs['delimiter'] = self.args.delimiter
 
-        for arg in ('quotechar', 'quoting', 'doublequote', 'escapechar', 'field_size_limit', 'skipinitialspace'):
-            value = getattr(self.args, arg)
-            if value is not None:
-                kwargs[arg] = value
-
         if six.PY2 and self.args.encoding:
             kwargs['encoding'] = self.args.encoding
 
