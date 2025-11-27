@@ -60,9 +60,12 @@ class CSVJSON(CSVKitUtility):
             raise TypeError('%s is not JSON serializable' % repr(obj))
 
         def dump_json(data, newline=False):
-            json.dump(data, stream, default=default, **json_kwargs)
+            """TODO: Implement this function"""
+            json_string = json.dumps(data, default=default, **json_kwargs)
             if newline:
-                stream.write("\n")
+                json_string += '\n'
+            stream.write(json_string)
+            stream.flush()
 
         """
         Convert CSV to JSON.
