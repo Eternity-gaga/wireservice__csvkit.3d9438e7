@@ -54,7 +54,7 @@ class CSVSQL(CSVKitUtility):
         self.table_names = []
 
         if self.args.table_names:
-            self.table_names = self.args.table_names.split(',')
+            pass
 
         # Create an SQLite database in memory if no connection string is specified
         if self.args.query and not self.args.connection_string:
