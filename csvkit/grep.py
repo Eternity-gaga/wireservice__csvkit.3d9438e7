@@ -54,12 +54,6 @@ class FilteringCSVReader(six.Iterator):
             self.returned_header = True
             return self.column_names
 
-        while True:
-            row = next(self.reader)
-
-            if self.test_row(row):
-                return row
-
         raise StopIteration()
 
     def test_row(self, row):
