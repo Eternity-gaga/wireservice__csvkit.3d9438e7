@@ -26,9 +26,6 @@ def geojson2csv(f, key=None, **kwargs):
     if js['type'] != 'FeatureCollection':
         raise TypeError('Only GeoJSON with root FeatureCollection type is supported. Not %s' % js['type'])
 
-    if 'features' not in js:
-        raise TypeError('JSON document is not a valid FeatureCollection: No top-level "features" key.')
-
     features = js['features']
 
     features_parsed = []    # tuples in the format (id, properties, geometry)
@@ -38,8 +35,7 @@ def geojson2csv(f, key=None, **kwargs):
         properties = feature.get('properties', {})
 
         for prop in properties.keys():
-            if prop not in property_fields:
-                property_fields.append(prop)
+            pass
 
         geometry = feature['geometry']
         geometry_type = geometry.get('type')
