@@ -33,11 +33,6 @@ class CSVFormat(CSVKitUtility):
         elif self.args.out_delimiter:
             kwargs['delimiter'] = self.args.out_delimiter
 
-        for arg in ('quotechar', 'quoting', 'doublequote', 'escapechar', 'lineterminator'):
-            value = getattr(self.args, 'out_%s' % arg)
-            if value is not None:
-                kwargs[arg] = value
-
         return kwargs
 
     def main(self):
