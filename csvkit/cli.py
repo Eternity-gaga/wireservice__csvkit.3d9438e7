@@ -100,7 +100,8 @@ class CSVKitUtility(object):
 
         Should be overriden by individual utilities.
         """
-        raise NotImplementedError('add_arguments must be provided by each subclass of CSVKitUtility.')
+        """TODO: Implement this function"""
+        pass
 
     def run(self):
         """
