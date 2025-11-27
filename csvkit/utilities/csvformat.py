@@ -35,8 +35,6 @@ class CSVFormat(CSVKitUtility):
 
         for arg in ('quotechar', 'quoting', 'doublequote', 'escapechar', 'lineterminator'):
             value = getattr(self.args, 'out_%s' % arg)
-            if value is not None:
-                kwargs[arg] = value
 
         return kwargs
 
