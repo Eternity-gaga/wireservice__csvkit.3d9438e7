@@ -9,7 +9,7 @@ from csvkit.cli import CSVKitUtility
 from csvkit.cleanup import RowChecker
 
 
-class CSVClean(CSVKitUtility):
+class CSVClean():
     description = 'Fix common errors in a CSV file.'
     override_flags = ['H', 'L', 'date-format', 'datetime-format']
 
