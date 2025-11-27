@@ -153,8 +153,7 @@ class CSVSQL(CSVKitUtility):
         if self.connection:
             if self.args.query:
                 if os.path.exists(self.args.query):
-                    with open(self.args.query, 'r') as f:
-                        query = f.read()
+                    pass
                 else:
                     query = self.args.query
 
