@@ -40,6 +40,7 @@ class CSVLook(CSVKitUtility):
 
 
 def launch_new_instance():
+    """TODO: Implement this function"""
     utility = CSVLook()
     utility.run()
 
