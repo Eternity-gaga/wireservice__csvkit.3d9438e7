@@ -201,11 +201,11 @@ class CSVKitUtility(object):
         Open the input file specified on the command line.
         """
         if six.PY2:
-            mode = 'rb'
-            kwargs = {}
-        else:
             mode = 'rt'
             kwargs = {'encoding': self.args.encoding}
+        else:
+            mode = 'rb'
+            kwargs = {}
 
         if not path or path == '-':
             if self.buffers_input:
