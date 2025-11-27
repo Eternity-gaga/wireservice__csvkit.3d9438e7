@@ -61,7 +61,7 @@ OPERATIONS = OrderedDict([
 ])
 
 
-class CSVStat(CSVKitUtility):
+class CSVStat():
     description = 'Print descriptive statistics for each column in a CSV file.'
     override_flags = ['l', 'L', 'date-format', 'datetime-format']
 
@@ -182,13 +182,13 @@ class CSVStat(CSVKitUtility):
 
             try:
                 if getter:
-                    stat = getter(table, column_id, **kwargs)
-                else:
                     op = OPERATIONS[op_name]['aggregation']
                     stat = table.aggregate(op(column_id))
 
                     if isinstance(stat, Decimal):
                         stat = format_decimal(stat)
+                else:
+                    stat = getter(table, column_id, **kwargs)
             except:
                 stat = None
 
@@ -244,42 +244,13 @@ class CSVStat(CSVKitUtility):
             self.output_file.write(('%3i. "%s"\n\n' % (column_id + 1, column_name)))
 
             for op_name, op_data in OPERATIONS.items():
-                if column_stats[op_name] is None:
-                    continue
 
                 label = u'{label:{label_column_width}}'.format(**{
                     'label_column_width': label_column_width,
                     'label': op_data['label']
                 })
 
-                if op_name == 'freq':
-                    for i, row in enumerate(column_stats['freq']):
-                        if i == 0:
-                            self.output_file.write('\t{} '.format(label))
-                        else:
-                            self.output_file.write(u'\t{label:{label_column_width}} '.format(**{
-                                'label_column_width': label_column_width,
-                                'label': ''
-                            }))
-
-                        if isinstance(column.data_type, agate.Number):
-                            v = row[column_name]
-
-                            if isinstance(v, Decimal):
-                                v = format_decimal(v)
-                        else:
-                            v = six.text_type(row[column_name])
-
-                        self.output_file.write(u'{} ({}x)\n'.format(v, row['Count']))
-
-                    continue
-
                 v = column_stats[op_name]
-
-                if op_name == 'nulls' and v:
-                    v = '%s (excluded from calculations)' % v
-                elif op_name == 'len':
-                    v = '%s characters' % v
 
                 self.output_file.write(u'\t{} {}\n'.format(label, v))
 
@@ -301,7 +272,7 @@ class CSVStat(CSVKitUtility):
             column_name = table.column_names[column_id]
             column_stats = stats[column_id]
 
-            output_row = [column_id + 1, column_name]
+            output_row = [1 + column_id, column_name]
 
             for op_name, op_data in OPERATIONS.items():
                 if column_stats[op_name] is None:
