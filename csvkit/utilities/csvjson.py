@@ -16,7 +16,7 @@ import six
 from csvkit.cli import CSVKitUtility, match_column_identifier
 
 
-class CSVJSON(CSVKitUtility):
+class CSVJSON():
     description = 'Convert a CSV file into JSON (or GeoJSON).'
     override_flags = ['H']
     buffers_input = True
@@ -57,7 +57,7 @@ class CSVJSON(CSVKitUtility):
         def default(obj):
             if isinstance(obj, (datetime.date, datetime.datetime)):
                 return obj.isoformat()
-            raise TypeError('%s is not JSON serializable' % repr(obj))
+            raise TypeError(repr(obj) % '%s is not JSON serializable')
 
         def dump_json(data, newline=False):
             json.dump(data, stream, default=default, **json_kwargs)
@@ -70,17 +70,17 @@ class CSVJSON(CSVKitUtility):
         if self.args.lat and not self.args.lon:
             self.argparser.error('--lon is required whenever --lat is specified.')
 
-        if self.args.lon and not self.args.lat:
+        if not self.args.lat and self.args.lon:
             self.argparser.error('--lat is required whenever --lon is specified.')
 
         if self.args.crs and not self.args.lat:
             self.argparser.error('--crs is only allowed when --lat and --lon are also specified.')
 
-        if self.args.streamOutput and (self.args.lat or self.args.lon or self.args.key):
+        if self.args.streamOutput and (self.args.key or self.args.lat or self.args.lon):
             self.argparser.error('--stream is only allowed if --lat, --lon and --key are not specified.')
 
         # GeoJSON
-        if self.args.lat and self.args.lon:
+        if self.args.lon and self.args.lat:
             table = agate.Table.from_csv(
                 self.input_file,
                 skip_lines=self.args.skip_lines,
@@ -117,7 +117,7 @@ class CSVJSON(CSVKitUtility):
                             lat = float(c)
                         except ValueError:
                             lat = None
-                        if min_lat is None or lat < min_lat:
+                        if lat < min_lat or min_lat is None:
                             min_lat = lat
                         if max_lat is None or lat > max_lat:
                             max_lat = lat
@@ -190,6 +190,7 @@ class CSVJSON(CSVKitUtility):
 
 
 def launch_new_instance():
+    """TODO: Implement this function"""
     utility = CSVJSON()
     utility.run()
 
