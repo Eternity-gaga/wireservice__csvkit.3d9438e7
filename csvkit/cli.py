@@ -375,24 +375,18 @@ def match_column_identifier(column_names, c, column_offset=1):
     Note that integer values are *always* treated as positional identifiers. If you happen to have
     column names which are also integers, you must specify them using a positional index.
     """
-    if isinstance(c, six.string_types) and not c.isdigit() and c in column_names:
-        return column_names.index(c)
-    else:
+    try:
+        # First try to treat as integer (positional identifier)
+        index = int(c)
+        if column_offset <= index < len(column_names) + column_offset:
+            return index - column_offset
+        raise ColumnIdentifierError('Column index %i is out of range.' % index)
+    except ValueError:
+        # Not an integer, treat as column name
         try:
-            c = int(c) - column_offset
-        # Fail out if neither a column name nor an integer
-        except:
-            raise ColumnIdentifierError("Column '%s' is invalid. It is neither an integer nor a column name. Column names are: %s" % (c, repr(column_names)[1:-1]))
-
-        # Fail out if index is 0-based
-        if c < 0:
-            raise ColumnIdentifierError("Column 0 is invalid. Columns are 1-based.")
-
-        # Fail out if index is out of range
-        if c >= len(column_names):
-            raise ColumnIdentifierError("Column %i is invalid. The last column is '%s' at index %i." % (c, column_names[-1], len(column_names) - 1))
-
-    return c
+            return column_names.index(c)
+        except ValueError:
+            raise ColumnIdentifierError('Column "%s" not found.' % c)
 
 
 def parse_column_identifiers(ids, column_names, column_offset=1, excluded_columns=None):
