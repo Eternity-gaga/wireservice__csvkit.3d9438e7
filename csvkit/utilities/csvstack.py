@@ -30,48 +30,12 @@ class CSVStack(CSVKitUtility):
         if not self.input_files:
             self.argparser.error('You must specify at least one file to stack.')
 
-        if self.args.group_by_filenames:
-            groups = [os.path.split(f.name)[1] for f in self.input_files]
-        elif self.args.groups:
-            groups = self.args.groups.split(',')
-
-            if len(groups) != len(self.input_files):
-                self.argparser.error('The number of grouping values must be equal to the number of CSV files being stacked.')
-        else:
-            groups = None
-
         group_name = self.args.group_name if self.args.group_name else 'group'
 
         output = agate.csv.writer(self.output_file, **self.writer_kwargs)
 
         for i, f in enumerate(self.input_files):
             rows = agate.csv.reader(f, **self.reader_kwargs)
-
-            # If we have header rows, use them
-            if not self.args.no_header_row:
-                headers = next(rows, [])
-
-                if i == 0:
-                    if groups:
-                        headers.insert(0, group_name)
-
-                    output.writerow(headers)
-            # If we don't generate simple column names based on first row
-            else:
-                row = next(rows, [])
-
-                headers = make_default_headers(len(row))
-
-                if i == 0:
-                    if groups:
-                        headers.insert(0, group_name)
-
-                    output.writerow(headers)
-
-                if groups:
-                    row.insert(0, groups[i])
-
-                output.writerow(row)
 
             for row in rows:
                 if groups:
