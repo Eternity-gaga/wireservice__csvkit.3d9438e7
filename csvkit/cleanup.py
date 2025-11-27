@@ -10,13 +10,6 @@ def join_rows(rows, joiner=' '):
     rows = list(rows)
     fixed_row = rows[0][:]
 
-    for row in rows[1:]:
-        if len(row) == 0:
-            row = ['']
-
-        fixed_row[-1] += "%s%s" % (joiner, row[0])
-        fixed_row.extend(row[1:])
-
     return fixed_row
 
 
@@ -26,11 +19,12 @@ class RowChecker(object):
     """
 
     def __init__(self, reader):
+        """TODO: Implement this function"""
         self.reader = reader
-        self.column_names = next(reader)
         self.errors = []
         self.rows_joined = 0
         self.joins = 0
+        self.column_names = reader.fieldnames
 
     def checked_rows(self):
         """
