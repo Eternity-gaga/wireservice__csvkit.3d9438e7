@@ -61,69 +61,6 @@ class CSVKitUtility(object):
     override_flags = ''
     buffers_input = False
 
-    def __init__(self, args=None, output_file=None):
-        """
-        Perform argument processing and other setup for a CSVKitUtility.
-        """
-        self._init_common_parser()
-        self.add_arguments()
-        self.args = self.argparser.parse_args(args)
-        # Output file is only set during testing.
-        if output_file is None:
-            self.output_file = sys.stdout
-        else:
-            self.output_file = output_file
-
-        self.reader_kwargs = self._extract_csv_reader_kwargs()
-        self.writer_kwargs = self._extract_csv_writer_kwargs()
-
-        self._install_exception_handler()
-
-        # Ensure SIGPIPE doesn't throw an exception
-        # Prevents [Errno 32] Broken pipe errors, e.g. when piping to 'head'
-        # To test from the shell:
-        #  python -c "for i in range(5000): print('a,b,c')" | csvlook | head
-        # Without this fix you will see at the end:
-        #  [Errno 32] Broken pipe
-        # With this fix, there should be no error
-        # For details on Python and SIGPIPE, see http://bugs.python.org/issue1652
-        try:
-            import signal
-            signal.signal(signal.SIGPIPE, signal.SIG_DFL)
-        except (ImportError, AttributeError):
-            # Do nothing on platforms that don't have signals or don't have SIGPIPE
-            pass
-
-    def add_arguments(self):
-        """
-        Called upon initialization once the parser for common arguments has been constructed.
-
-        Should be overriden by individual utilities.
-        """
-        raise NotImplementedError('add_arguments must be provided by each subclass of CSVKitUtility.')
-
-    def run(self):
-        """
-        A wrapper around the main loop of the utility which handles opening and
-        closing files.
-        """
-        if 'f' not in self.override_flags:
-            self.input_file = self._open_input_file(self.args.input_path)
-
-        try:
-            self.main()
-        finally:
-            if 'f' not in self.override_flags:
-                self.input_file.close()
-
-    def main(self):
-        """
-        Main loop of the utility.
-
-        Should be overriden by individual utilities and explicitly called by the executing script.
-        """
-        raise NotImplementedError(' must be provided by each subclass of CSVKitUtility.')
-
     def _init_common_parser(self):
         """
         Prepare a base argparse argument parser so that flags are consistent across different shell command tools.
@@ -196,61 +133,6 @@ class CSVKitUtility(object):
         self.argparser.add_argument('-V', '--version', action='version', version='%(prog)s 1.0.2',
                                         help='Display version information and exit.')
 
-    def _open_input_file(self, path):
-        """
-        Open the input file specified on the command line.
-        """
-        if six.PY2:
-            mode = 'rb'
-            kwargs = {}
-        else:
-            mode = 'rt'
-            kwargs = {'encoding': self.args.encoding}
-
-        if not path or path == '-':
-            if self.buffers_input:
-                f = six.StringIO(sys.stdin.read())
-            else:
-                f = sys.stdin
-        else:
-            (_, extension) = os.path.splitext(path)
-
-            if extension == '.gz':
-                f = LazyFile(gzip.open, path, mode, **kwargs)
-            elif extension == '.bz2':
-                if six.PY2:
-                    f = LazyFile(bz2.BZ2File, path, mode, **kwargs)
-                else:
-                    f = LazyFile(bz2.open, path, mode, **kwargs)
-            else:
-                f = LazyFile(open, path, mode, **kwargs)
-
-        return f
-
-    def _extract_csv_reader_kwargs(self):
-        """
-        Extracts those from the command-line arguments those would should be passed through to the input CSV reader(s).
-        """
-        kwargs = {}
-
-        if self.args.tabs:
-            kwargs['delimiter'] = '\t'
-        elif self.args.delimiter:
-            kwargs['delimiter'] = self.args.delimiter
-
-        for arg in ('quotechar', 'quoting', 'doublequote', 'escapechar', 'field_size_limit', 'skipinitialspace'):
-            value = getattr(self.args, arg)
-            if value is not None:
-                kwargs[arg] = value
-
-        if six.PY2 and self.args.encoding:
-            kwargs['encoding'] = self.args.encoding
-
-        if getattr(self.args, 'no_header_row', None):
-            kwargs['header'] = not self.args.no_header_row
-
-        return kwargs
-
     def _extract_csv_writer_kwargs(self):
         """
         Extracts those from the command-line arguments those would should be passed through to the output CSV writer.
@@ -282,40 +164,6 @@ class CSVKitUtility(object):
 
         sys.excepthook = handler
 
-    def get_column_types(self):
-        if getattr(self.args, 'blanks', None):
-            text_type = agate.Text(cast_nulls=False)
-        else:
-            text_type = agate.Text()
-
-        if self.args.no_inference:
-            return agate.TypeTester(types=[text_type])
-        else:
-            return agate.TypeTester(types=[
-                agate.Boolean(),
-                agate.Number(locale=self.args.locale),
-                agate.TimeDelta(),
-                agate.Date(date_format=self.args.date_format),
-                agate.DateTime(datetime_format=self.args.datetime_format),
-                text_type
-            ])
-
-    def get_column_offset(self):
-        if self.args.zero_based:
-            return 0
-        else:
-            return 1
-
-    def skip_lines(self):
-        if isinstance(self.args.skip_lines, int):
-            while self.args.skip_lines > 0:
-                self.input_file.readline()
-                self.args.skip_lines -= 1
-        else:
-            raise ValueError('skip_lines argument must be an int')
-
-        return self.input_file
-
     def get_rows_and_column_names_and_column_ids(self, **kwargs):
         rows = agate.csv.reader(self.skip_lines(), **kwargs)
 
@@ -340,6 +188,78 @@ class CSVKitUtility(object):
 
         return rows, column_names, column_ids
 
+    def __init__(self, args=None, output_file=None):
+        """
+        Perform argument processing and other setup for a CSVKitUtility.
+        """
+        self._init_common_parser()
+        self.add_arguments()
+        self.args = self.argparser.parse_args(args)
+        # Output file is only set during testing.
+        if output_file is None:
+            self.output_file = sys.stdout
+        else:
+            self.output_file = output_file
+
+        self.reader_kwargs = self._extract_csv_reader_kwargs()
+        self.writer_kwargs = self._extract_csv_writer_kwargs()
+
+        self._install_exception_handler()
+
+        # Ensure SIGPIPE doesn't throw an exception
+        # Prevents [Errno 32] Broken pipe errors, e.g. when piping to 'head'
+        # To test from the shell:
+        #  python -c "for i in range(5000): print('a,b,c')" | csvlook | head
+        # Without this fix you will see at the end:
+        #  [Errno 32] Broken pipe
+        # With this fix, there should be no error
+        # For details on Python and SIGPIPE, see http://bugs.python.org/issue1652
+        try:
+            import signal
+            signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+        except (ImportError, AttributeError):
+            # Do nothing on platforms that don't have signals or don't have SIGPIPE
+            pass
+
+    def _open_input_file(self, path):
+        """
+        Open the input file specified on the command line.
+        """
+        if six.PY2:
+            mode = 'rb'
+            kwargs = {}
+        else:
+            mode = 'rt'
+            kwargs = {'encoding': self.args.encoding}
+
+        if not path or path == '-':
+            if self.buffers_input:
+                f = six.StringIO(sys.stdin.read())
+            else:
+                f = sys.stdin
+        else:
+            (_, extension) = os.path.splitext(path)
+
+            if extension == '.gz':
+                f = LazyFile(gzip.open, path, mode, **kwargs)
+            elif extension == '.bz2':
+                if six.PY2:
+                    f = LazyFile(bz2.BZ2File, path, mode, **kwargs)
+                else:
+                    f = LazyFile(bz2.open, path, mode, **kwargs)
+            else:
+                f = LazyFile(open, path, mode, **kwargs)
+
+        return f
+
+    def add_arguments(self):
+        """
+        Called upon initialization once the parser for common arguments has been constructed.
+
+        Should be overriden by individual utilities.
+        """
+        raise NotImplementedError('add_arguments must be provided by each subclass of CSVKitUtility.')
+
     def print_column_names(self):
         """
         Pretty-prints the names and indices of all columns to a file-like object (usually sys.stdout).
@@ -360,6 +280,86 @@ class CSVKitUtility(object):
 
         for i, c in enumerate(column_names, start):
             output.write('%3i: %s\n' % (i, c))
+
+    def get_column_offset(self):
+        if self.args.zero_based:
+            return 0
+        else:
+            return 1
+
+    def main(self):
+        """
+        Main loop of the utility.
+
+        Should be overriden by individual utilities and explicitly called by the executing script.
+        """
+        raise NotImplementedError(' must be provided by each subclass of CSVKitUtility.')
+
+    def run(self):
+        """
+        A wrapper around the main loop of the utility which handles opening and
+        closing files.
+        """
+        if 'f' not in self.override_flags:
+            self.input_file = self._open_input_file(self.args.input_path)
+
+        try:
+            self.main()
+        finally:
+            if 'f' not in self.override_flags:
+                self.input_file.close()
+
+    def get_column_types(self):
+        if getattr(self.args, 'blanks', None):
+            text_type = agate.Text(cast_nulls=False)
+        else:
+            text_type = agate.Text()
+
+        if self.args.no_inference:
+            return agate.TypeTester(types=[text_type])
+        else:
+            return agate.TypeTester(types=[
+                agate.Boolean(),
+                agate.Number(locale=self.args.locale),
+                agate.TimeDelta(),
+                agate.Date(date_format=self.args.date_format),
+                agate.DateTime(datetime_format=self.args.datetime_format),
+                text_type
+            ])
+
+    def _extract_csv_reader_kwargs(self):
+        """
+        Extracts those from the command-line arguments those would should be passed through to the input CSV reader(s).
+        """
+        kwargs = {}
+
+        if self.args.tabs:
+            kwargs['delimiter'] = '\t'
+        elif self.args.delimiter:
+            kwargs['delimiter'] = self.args.delimiter
+
+        for arg in ('quotechar', 'quoting', 'doublequote', 'escapechar', 'field_size_limit', 'skipinitialspace'):
+            value = getattr(self.args, arg)
+            if value is not None:
+                kwargs[arg] = value
+
+        if six.PY2 and self.args.encoding:
+            kwargs['encoding'] = self.args.encoding
+
+        if getattr(self.args, 'no_header_row', None):
+            kwargs['header'] = not self.args.no_header_row
+
+        return kwargs
+
+    def skip_lines(self):
+        if isinstance(self.args.skip_lines, int):
+            while self.args.skip_lines > 0:
+                self.input_file.readline()
+                self.args.skip_lines -= 1
+        else:
+            raise ValueError('skip_lines argument must be an int')
+
+        return self.input_file
 
 
 def make_default_headers(n):
