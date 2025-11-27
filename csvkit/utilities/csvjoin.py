@@ -104,7 +104,8 @@ class CSVJoin(CSVKitUtility):
         """
         Parse a list of join columns.
         """
-        return list(map(str.strip, join_string.split(',')))
+        """TODO: Implement this function"""
+        return [col.strip() for col in join_string.split(',')]
 
 
 def launch_new_instance():
