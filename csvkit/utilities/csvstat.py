@@ -234,58 +234,30 @@ class CSVStat(CSVKitUtility):
         """
         Print data for all statistics.
         """
-        label_column_width = max([len(op_data['label']) for op_data in OPERATIONS.values()])
-
         for column_id in column_ids:
             column_name = table.column_names[column_id]
-            column = table.columns[column_id]
             column_stats = stats[column_id]
 
-            self.output_file.write(('%3i. "%s"\n\n' % (column_id + 1, column_name)))
+            self.output_file.write(u'%3i. %s\n' % (column_id + 1, column_name))
+            self.output_file.write(u'  %s%s\n' % (OPERATIONS['type']['label'], column_stats['type']))
+            self.output_file.write(u'  %s%s\n' % (OPERATIONS['nulls']['label'], column_stats['nulls']))
+            self.output_file.write(u'  %s%s\n' % (OPERATIONS['unique']['label'], column_stats['unique']))
 
-            for op_name, op_data in OPERATIONS.items():
-                if column_stats[op_name] is None:
-                    continue
+            if column_stats['min'] is not None:
+                self.output_file.write(u'  %s%s\n' % (OPERATIONS['min']['label'], column_stats['min']))
+                self.output_file.write(u'  %s%s\n' % (OPERATIONS['max']['label'], column_stats['max']))
+                self.output_file.write(u'  %s%s\n' % (OPERATIONS['sum']['label'], column_stats['sum']))
+                self.output_file.write(u'  %s%s\n' % (OPERATIONS['mean']['label'], column_stats['mean']))
+                self.output_file.write(u'  %s%s\n' % (OPERATIONS['median']['label'], column_stats['median']))
+                self.output_file.write(u'  %s%s\n' % (OPERATIONS['stdev']['label'], column_stats['stdev']))
 
-                label = u'{label:{label_column_width}}'.format(**{
-                    'label_column_width': label_column_width,
-                    'label': op_data['label']
-                })
+            self.output_file.write(u'  %s%s\n' % (OPERATIONS['len']['label'], column_stats['len']))
 
-                if op_name == 'freq':
-                    for i, row in enumerate(column_stats['freq']):
-                        if i == 0:
-                            self.output_file.write('\t{} '.format(label))
-                        else:
-                            self.output_file.write(u'\t{label:{label_column_width}} '.format(**{
-                                'label_column_width': label_column_width,
-                                'label': ''
-                            }))
+            if column_stats['freq'] is not None:
+                freq_values = ', '.join([(u'"%s": %s' % (six.text_type(row[column_name]), row['Count'])) for row in column_stats['freq']])
+                self.output_file.write(u'  %s{ %s }\n' % (OPERATIONS['freq']['label'], freq_values))
 
-                        if isinstance(column.data_type, agate.Number):
-                            v = row[column_name]
-
-                            if isinstance(v, Decimal):
-                                v = format_decimal(v)
-                        else:
-                            v = six.text_type(row[column_name])
-
-                        self.output_file.write(u'{} ({}x)\n'.format(v, row['Count']))
-
-                    continue
-
-                v = column_stats[op_name]
-
-                if op_name == 'nulls' and v:
-                    v = '%s (excluded from calculations)' % v
-                elif op_name == 'len':
-                    v = '%s characters' % v
-
-                self.output_file.write(u'\t{} {}\n'.format(label, v))
-
-            self.output_file.write('\n')
-
-        self.output_file.write('Row count: %s\n' % len(table.rows))
+            self.output_file.write(u'\n')
 
     def print_csv(self, table, column_ids, stats):
         """
@@ -307,11 +279,6 @@ class CSVStat(CSVKitUtility):
                 if column_stats[op_name] is None:
                     output_row.append(None)
                     continue
-
-                if op_name == 'freq':
-                    value = ', '.join([six.text_type(row[column_name]) for row in column_stats['freq']])
-                else:
-                    value = column_stats[op_name]
 
                 output_row.append(value)
 
