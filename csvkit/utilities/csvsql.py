@@ -18,35 +18,68 @@ class CSVSQL(CSVKitUtility):
     override_flags = ['l', 'f']
 
     def add_arguments(self):
-
-        self.argparser.add_argument(metavar="FILE", nargs='*', dest='input_paths', default=['-'],
-                                    help='The CSV file(s) to operate on. If omitted, will accept input on STDIN.')
-        self.argparser.add_argument('-i', '--dialect', dest='dialect', choices=DIALECTS,
-                                    help='Dialect of SQL to generate. Only valid when --db is not specified.')
-        self.argparser.add_argument('--db', dest='connection_string',
-                                    help='If present, a sqlalchemy connection string to use to directly execute generated SQL on a database.')
-        self.argparser.add_argument('--query', default=None,
-                                    help='Execute one or more SQL queries delimited by ";" and output the result of the last query as CSV.')
-        self.argparser.add_argument('--insert', dest='insert', action='store_true',
-                                    help='In addition to creating the table, also insert the data into the table. Only valid when --db is specified.')
-        self.argparser.add_argument('--prefix', action='append', default=[],
-                                    help='Add an expression following the INSERT keyword, like OR IGNORE or OR REPLACE.')
-        self.argparser.add_argument('--tables', dest='table_names',
-                                    help='Specify the names of the tables to be created. By default, the tables will be named after the filenames without extensions or "stdin".')
-        self.argparser.add_argument('--no-constraints', dest='no_constraints', action='store_true',
-                                    help='Generate a schema without length limits or null checks. Useful when sampling big tables.')
-        self.argparser.add_argument('--no-create', dest='no_create', action='store_true',
-                                    help='Skip creating a table. Only valid when --insert is specified.')
-        self.argparser.add_argument('--overwrite', dest='overwrite', action='store_true',
-                                    help='Drop the table before creating.')
-        self.argparser.add_argument('--blanks', dest='blanks', action='store_true',
-                                    help='Do not coerce empty strings to NULL values.')
-        self.argparser.add_argument('--db-schema', dest='db_schema',
-                                    help='Optional name of database schema to create table(s) in.')
-        self.argparser.add_argument('-y', '--snifflimit', dest='sniff_limit', type=int,
-                                    help='Limit CSV dialect sniffing to the specified number of bytes. Specify "0" to disable sniffing entirely.')
-        self.argparser.add_argument('-I', '--no-inference', dest='no_inference', action='store_true',
-                                    help='Disable type inference when parsing the input.')
+        """TODO: Implement this function"""
+        self.argparser.add_argument(
+            'input_paths',
+            metavar='FILE',
+            nargs='+',
+            help='The CSV file(s) to operate on. If omitted, will accept input on STDIN.'
+        )
+        self.argparser.add_argument(
+            '--connection-string',
+            dest='connection_string',
+            help='If present, a database connection string to use to directly execute generated SQL on a database. The string should be formatted as:\n\n\tdialect+driver://username:password@host:port/database\n\nFor example, a Postgres connection would look like:\n\n\tpostgresql://localhost:5432\n\nFor more information see: \n\n\thttp://docs.sqlalchemy.org/en/latest/core/engines.html#database-urls'
+        )
+        self.argparser.add_argument(
+            '-d', '--dialect',
+            dest='dialect',
+            choices=DIALECTS,
+            help='The dialect of SQL to generate. Only used when --db is not specified.'
+        )
+        self.argparser.add_argument(
+            '-i', '--insert',
+            dest='insert',
+            action='store_true',
+            help='Insert data into the database. Only used when --db is specified.'
+        )
+        self.argparser.add_argument(
+            '--no-create',
+            dest='no_create',
+            action='store_true',
+            help='Do not issue CREATE TABLE statements. Only used when --insert is specified.'
+        )
+        self.argparser.add_argument(
+            '--overwrite',
+            dest='overwrite',
+            action='store_true',
+            help='Drop the table before creating.'
+        )
+        self.argparser.add_argument(
+            '--prefix',
+            dest='prefix',
+            help='Add a prefix to all table names.'
+        )
+        self.argparser.add_argument(
+            '--db-schema',
+            dest='db_schema',
+            help='Specify a database schema.'
+        )
+        self.argparser.add_argument(
+            '--no-constraints',
+            dest='no_constraints',
+            action='store_true',
+            help='Do not create constraints, such as NOT NULL.'
+        )
+        self.argparser.add_argument(
+            '--tables',
+            dest='table_names',
+            help='Specify names for tables in the database as a comma-separated list.'
+        )
+        self.argparser.add_argument(
+            '-q', '--query',
+            dest='query',
+            help='Execute one or more SQL queries delimited by ";" and output the result of the last query as CSV.'
+        )
 
     def main(self):
         self.input_files = []
