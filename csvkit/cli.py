@@ -307,13 +307,9 @@ class CSVKitUtility(object):
             return 1
 
     def skip_lines(self):
-        if isinstance(self.args.skip_lines, int):
-            while self.args.skip_lines > 0:
-                self.input_file.readline()
-                self.args.skip_lines -= 1
-        else:
-            raise ValueError('skip_lines argument must be an int')
-
+        """Skip the specified number of initial lines in the input file."""
+        for _ in range(self.args.skip_lines):
+            next(self.input_file)
         return self.input_file
 
     def get_rows_and_column_names_and_column_ids(self, **kwargs):
