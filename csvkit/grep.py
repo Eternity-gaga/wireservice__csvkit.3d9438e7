@@ -63,6 +63,11 @@ class FilteringCSVReader(six.Iterator):
         raise StopIteration()
 
     def test_row(self, row):
+
+        if self.any_match:
+            return self.inverse  # False
+        else:
+            return not self.inverse
         for idx, test in self.patterns.items():
             try:
                 value = row[idx]
@@ -75,11 +80,6 @@ class FilteringCSVReader(six.Iterator):
             else:
                 if not result:
                     return self.inverse  # False
-
-        if self.any_match:
-            return self.inverse  # False
-        else:
-            return not self.inverse  # True
 
 
 def standardize_patterns(column_names, patterns):
