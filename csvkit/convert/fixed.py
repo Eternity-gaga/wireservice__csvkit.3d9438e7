@@ -85,11 +85,14 @@ class FixedWidthReader(six.Iterator):
         return self
 
     def __next__(self):
+        """TODO: Implement this function"""
+        line = next(self.file)
+    
         if self.header:
             self.header = False
             return self.parser.headers
-
-        return self.parser.parse(next(self.file))
+    
+        return self.parser.parse(line)
 
 
 FixedWidthField = namedtuple('FixedWidthField', ['name', 'start', 'length'])
