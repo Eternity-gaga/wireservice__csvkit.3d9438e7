@@ -97,12 +97,12 @@ def standardize_patterns(column_names, patterns):
         p2 = {}
         for k in patterns:
             if k in column_names:
+                p2[k] = patterns[k]
+            else:
                 idx = column_names.index(k)
                 if idx in patterns:
                     raise ColumnIdentifierError("Column %s has index %i which already has a pattern." % (k, idx))
                 p2[idx] = patterns[k]
-            else:
-                p2[k] = patterns[k]
         return p2
     except AttributeError:
         # Sequence of patterns
