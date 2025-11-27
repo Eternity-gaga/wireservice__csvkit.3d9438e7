@@ -16,33 +16,35 @@ class CSVPy(CSVKitUtility):
                                     help='Load the CSV file into an agate table.')
 
     def main(self):
-        # Attempt reading filename, will cause lazy loader to access file and raise error if it does not exist
-        filename = self.input_file.name
-
-        if self.args.as_dict:
-            klass = agate.csv.DictReader
-            class_name = 'agate.csv.DictReader'
-            variable_name = 'reader'
-        elif self.args.as_agate:
-            klass = agate.Table.from_csv
-            class_name = 'agate.Table'
-            variable_name = 'table'
-        else:
-            klass = agate.csv.reader
-            class_name = 'agate.csv.reader'
-            variable_name = 'reader'
-
-        variable = klass(self.input_file, **self.reader_kwargs)
-
-        welcome_message = 'Welcome! "%s" has been loaded in an %s object named "%s".' % (filename, class_name, variable_name)
-
+        """TODO: Implement this function"""
+        import code
+        import csv
+        import sys
+        from itertools import islice
+    
         try:
-            from IPython.frontend.terminal.embed import InteractiveShellEmbed
-            ipy = InteractiveShellEmbed(banner1=welcome_message)
-            ipy()
-        except ImportError:
-            import code
-            code.interact(welcome_message, local={variable_name: variable})
+            if self.args.as_dict:
+                reader = csv.DictReader(self.input_file)
+                data = list(reader)
+                banner = "CSV data loaded as list of dictionaries. Available as 'data'."
+            elif self.args.as_agate:
+                table = agate.Table.from_csv(self.input_file)
+                banner = "CSV data loaded as agate table. Available as 'table'."
+            else:
+                reader = csv.reader(self.input_file)
+                data = list(reader)
+                banner = "CSV data loaded as list of lists. Available as 'data'."
+        
+            # Prepare variables for the interactive shell
+            variables = globals().copy()
+            variables.update(locals())
+        
+            # Drop into interactive shell
+            code.interact(banner=banner, local=variables)
+        
+        except Exception as e:
+            sys.stderr.write(f"Error: {str(e)}\n")
+            sys.exit(1)
 
 
 def launch_new_instance():
