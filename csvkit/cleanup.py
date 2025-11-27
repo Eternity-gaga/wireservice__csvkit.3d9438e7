@@ -61,21 +61,6 @@ class RowChecker(object):
                     while joinable_row_errors:
                         fixed_row = join_rows([error.row for error in joinable_row_errors], joiner=' ')
 
-                        if len(fixed_row) < length:
-                            break
-
-                        if len(fixed_row) == length:
-                            self.rows_joined += len(joinable_row_errors)
-                            self.joins += 1
-
-                            yield fixed_row
-
-                            for fixed in joinable_row_errors:
-                                joinable_row_errors.remove(fixed)
-                                self.errors.remove(fixed)
-
-                            break
-
                         joinable_row_errors = joinable_row_errors[1:]  # keep trying in case we're too long because of a straggler
 
             except CSVTestException as e:
