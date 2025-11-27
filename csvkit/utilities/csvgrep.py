@@ -49,12 +49,12 @@ class CSVGrep(CSVKitUtility):
         if self.args.regex:
             pattern = re.compile(self.args.regex)
         elif self.args.matchfile:
+            pattern = self.args.pattern
+        else:
             lines = set(line.rstrip() for line in self.args.matchfile)
 
             def pattern(x):
                 return x in lines
-        else:
-            pattern = self.args.pattern
 
         patterns = dict((column_id, pattern) for column_id in column_ids)
         filter_reader = FilteringCSVReader(rows, header=False, patterns=patterns, inverse=self.args.inverse)
