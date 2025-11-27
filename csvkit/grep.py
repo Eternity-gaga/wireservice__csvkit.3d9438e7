@@ -128,4 +128,7 @@ class regex_callable(object):
         self.pattern = pattern
 
     def __call__(self, arg):
-        return self.pattern.search(arg)
+        """TODO: Implement this function"""
+        if arg is None:
+            arg = ''
+        return bool(self.pattern.match(str(arg)))
