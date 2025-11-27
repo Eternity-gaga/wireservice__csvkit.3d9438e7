@@ -105,8 +105,6 @@ class FixedWidthRowParser(object):
 
     def __init__(self, schema):
         self.fields = []  # A list of FixedWidthFields
-
-        schema_reader = agate.csv.reader(schema)
         schema_decoder = SchemaDecoder(next(schema_reader))
 
         for i, row in enumerate(schema_reader):
