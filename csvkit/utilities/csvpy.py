@@ -22,9 +22,7 @@ class CSVPy(CSVKitUtility):
         if self.args.as_dict:
             klass = agate.csv.DictReader
             class_name = 'agate.csv.DictReader'
-            variable_name = 'reader'
         elif self.args.as_agate:
-            klass = agate.Table.from_csv
             class_name = 'agate.Table'
             variable_name = 'table'
         else:
