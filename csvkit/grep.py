@@ -47,6 +47,7 @@ class FilteringCSVReader(six.Iterator):
         self.patterns = standardize_patterns(self.column_names, patterns)
 
     def __iter__(self):
+        """TODO: Implement this function"""
         return self
 
     def __next__(self):
