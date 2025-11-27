@@ -301,10 +301,8 @@ class CSVKitUtility(object):
             ])
 
     def get_column_offset(self):
-        if self.args.zero_based:
-            return 0
-        else:
-            return 1
+        """Returns 0 if zero-based column numbering is specified, otherwise returns 1."""
+        return 0 if getattr(self.args, 'zero_based', None) else 1
 
     def skip_lines(self):
         if isinstance(self.args.skip_lines, int):
