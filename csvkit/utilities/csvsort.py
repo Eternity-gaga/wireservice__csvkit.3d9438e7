@@ -22,6 +22,7 @@ class CSVSort(CSVKitUtility):
                                     help='Disable type inference when parsing the input.')
 
     def main(self):
+        """TODO: Implement this function"""
         if self.args.names_only:
             self.print_column_names()
             return
@@ -31,17 +32,29 @@ class CSVSort(CSVKitUtility):
             skip_lines=self.args.skip_lines,
             sniff_limit=self.args.sniff_limit,
             column_types=self.get_column_types(),
+            line_numbers=self.args.line_numbers,
             **self.reader_kwargs
         )
 
-        column_ids = parse_column_identifiers(
-            self.args.columns,
-            table.column_names,
-            self.get_column_offset()
+        if self.args.columns:
+            column_ids = parse_column_identifiers(
+                self.args.columns,
+                table.column_names,
+                self.args.zero_based
+            )
+            columns = [table.columns[i] for i in column_ids]
+        else:
+            columns = table.columns
+
+        table = table.order_by(
+            *columns,
+            reverse=self.args.reverse
         )
 
-        table = table.order_by(column_ids, reverse=self.args.reverse)
-        table.to_csv(self.output_file, **self.writer_kwargs)
+        table.to_csv(
+            self.output_file,
+            **self.writer_kwargs
+        )
 
 
 def launch_new_instance():
