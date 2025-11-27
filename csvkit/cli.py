@@ -132,69 +132,28 @@ class CSVKitUtility(object):
         file.
         """
         self.argparser = argparse.ArgumentParser(description=self.description, epilog=self.epilog)
-
-        # Input
+    
+        # Input/output arguments
         if 'f' not in self.override_flags:
-            self.argparser.add_argument(metavar="FILE", nargs='?', dest='input_path',
-                                        help='The CSV file to operate on. If omitted, will accept input on STDIN.')
-        if 'd' not in self.override_flags:
-            self.argparser.add_argument('-d', '--delimiter', dest='delimiter',
-                                        help='Delimiting character of the input CSV file.')
-        if 't' not in self.override_flags:
-            self.argparser.add_argument('-t', '--tabs', dest='tabs', action='store_true',
-                                        help='Specify that the input CSV file is delimited with tabs. Overrides "-d".')
-        if 'q' not in self.override_flags:
-            self.argparser.add_argument('-q', '--quotechar', dest='quotechar',
-                                        help='Character used to quote strings in the input CSV file.')
-        if 'u' not in self.override_flags:
-            self.argparser.add_argument('-u', '--quoting', dest='quoting', type=int, choices=[0, 1, 2, 3],
-                                        help='Quoting style used in the input CSV file. 0 = Quote Minimal, 1 = Quote All, 2 = Quote Non-numeric, 3 = Quote None.')
-        if 'b' not in self.override_flags:
-            self.argparser.add_argument('-b', '--no-doublequote', dest='doublequote', action='store_false',
-                                        help='Whether or not double quotes are doubled in the input CSV file.')
-        if 'p' not in self.override_flags:
-            self.argparser.add_argument('-p', '--escapechar', dest='escapechar',
-                                        help='Character used to escape the delimiter if --quoting 3 ("Quote None") is specified and to escape the QUOTECHAR if --no-doublequote is specified.')
-        if 'z' not in self.override_flags:
-            self.argparser.add_argument('-z', '--maxfieldsize', dest='field_size_limit', type=int,
-                                        help='Maximum length of a single field in the input CSV file.')
-        if 'e' not in self.override_flags:
-            self.argparser.add_argument('-e', '--encoding', dest='encoding', default='utf-8',
-                                        help='Specify the encoding of the input CSV file.')
-        if 'L' not in self.override_flags:
-            self.argparser.add_argument('-L', '--locale', dest='locale', default='en_US',
-                                        help='Specify the locale (en_US) of any formatted numbers.')
-        if 'S' not in self.override_flags:
-            self.argparser.add_argument('-S', '--skipinitialspace', dest='skipinitialspace', action='store_true',
-                                        help='Ignore whitespace immediately following the delimiter.')
-        if 'date-format' not in self.override_flags:
-            self.argparser.add_argument('--date-format', dest='date_format',
-                                        help='Specify a strptime date format string like "%%m/%%d/%%Y".')
-        if 'datetime-format' not in self.override_flags:
-            self.argparser.add_argument('--datetime-format', dest='datetime_format',
-                                        help='Specify a strptime datetime format string like "%%m/%%d/%%Y %%I:%%M %%p".')
-        if 'H' not in self.override_flags:
-            self.argparser.add_argument('-H', '--no-header-row', dest='no_header_row', action='store_true',
-                                        help='Specify that the input CSV file has no header row. Will create default headers (a,b,c,...).')
-        if 'K' not in self.override_flags:
-            self.argparser.add_argument('-K', '--skip-lines', dest='skip_lines', type=int, default=0,
-                                        help='Specify the number of initial lines to skip (e.g. comments, copyright notices, empty rows).')
-        if 'v' not in self.override_flags:
-            self.argparser.add_argument('-v', '--verbose', dest='verbose', action='store_true',
-                                        help='Print detailed tracebacks when errors occur.')
-
-        # Output
-        if 'l' not in self.override_flags:
-            self.argparser.add_argument('-l', '--linenumbers', dest='line_numbers', action='store_true',
-                                        help='Insert a column of line numbers at the front of the output. Useful when piping to grep or as a simple primary key.')
-
-        # Input/Output
-        if 'zero' not in self.override_flags:
-            self.argparser.add_argument('--zero', dest='zero_based', action='store_true',
-                                        help='When interpreting or displaying column numbers, use zero-based numbering instead of the default 1-based numbering.')
-
-        self.argparser.add_argument('-V', '--version', action='version', version='%(prog)s 1.0.2',
-                                        help='Display version information and exit.')
+            self.argparser.add_argument('input_path', nargs='?', help='The CSV file to operate on. If omitted, will accept input on STDIN.')
+    
+        # Delimiter/quote options
+        self.argparser.add_argument('-d', '--delimiter', dest='delimiter', help='Delimiting character of the input CSV file.')
+        self.argparser.add_argument('-t', '--tabs', dest='tabs', action='store_true', help='Specify that the input CSV file is delimited with tabs. Overrides "-d".')
+        self.argparser.add_argument('-q', '--quotechar', dest='quotechar', help='Character used to quote strings in the input CSV file.')
+        self.argparser.add_argument('-u', '--quoting', dest='quoting', type=int, choices=[0, 1, 2, 3], help='Quoting style used in the input CSV file. 0 = Quote Minimal, 1 = Quote All, 2 = Quote Non-numeric, 3 = Quote None.')
+        self.argparser.add_argument('-b', '--doublequote', dest='doublequote', action='store_true', help='Whether or not double quotes are doubled in the input CSV file.')
+        self.argparser.add_argument('-e', '--escapechar', dest='escapechar', help='Character used to escape the delimiter if --quoting 3 ("Quote None") is specified and to escape the QUOTECHAR if --doublequote is not specified.')
+    
+        # Encoding/format options
+        self.argparser.add_argument('--encoding', dest='encoding', default='utf-8', help='Specify the encoding of the input CSV file.')
+        self.argparser.add_argument('--skipinitialspace', dest='skipinitialspace', action='store_true', help='Ignore whitespace immediately following the delimiter.')
+        self.argparser.add_argument('-H', '--no-header-row', dest='no_header_row', action='store_true', help='Specify that the input CSV file has no header row.')
+        self.argparser.add_argument('-S', '--skip-lines', dest='skip_lines', type=int, default=0, help='Skip this number of lines at the beginning of the input file.')
+        self.argparser.add_argument('--field-size-limit', dest='field_size_limit', type=int, help='Maximum size of CSV field in bytes. Default is no limit.')
+    
+        # Output options
+        self.argparser.add_argument('-v', '--verbose', dest='verbose', action='store_true', help='Print detailed tracebacks when errors occur.')
 
     def _open_input_file(self, path):
         """
