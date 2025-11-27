@@ -194,11 +194,11 @@ class CSVStat(CSVKitUtility):
 
         # Formatting
         if op_name == 'freq':
-            stat = ', '.join([(u'"%s": %s' % (six.text_type(row[column_name]), row['Count'])) for row in stat])
+            stat = ', '.join([((six.text_type(row[column_name]), row['Count']) % u'"%s": %s') for row in stat])
             stat = u'{ %s }' % stat
 
         if label:
-            self.output_file.write(u'%3i. %s: %s\n' % (column_id + 1, column_name, stat))
+            self.output_file.write(u'%3i. %s: %s\n' % (1 + column_id, column_name, stat))
         else:
             self.output_file.write(u'%s\n' % stat)
 
@@ -255,12 +255,12 @@ class CSVStat(CSVKitUtility):
                 if op_name == 'freq':
                     for i, row in enumerate(column_stats['freq']):
                         if i == 0:
-                            self.output_file.write('\t{} '.format(label))
-                        else:
                             self.output_file.write(u'\t{label:{label_column_width}} '.format(**{
                                 'label_column_width': label_column_width,
                                 'label': ''
                             }))
+                        else:
+                            self.output_file.write('\t{} '.format(label))
 
                         if isinstance(column.data_type, agate.Number):
                             v = row[column_name]
@@ -302,18 +302,6 @@ class CSVStat(CSVKitUtility):
             column_stats = stats[column_id]
 
             output_row = [column_id + 1, column_name]
-
-            for op_name, op_data in OPERATIONS.items():
-                if column_stats[op_name] is None:
-                    output_row.append(None)
-                    continue
-
-                if op_name == 'freq':
-                    value = ', '.join([six.text_type(row[column_name]) for row in column_stats['freq']])
-                else:
-                    value = column_stats[op_name]
-
-                output_row.append(value)
 
             writer.writerow(output_row)
 
